@@ -80,16 +80,16 @@ function homeSections(data, lang, slugs) {
       : '';
     return `<article class="card">
               <div class="card-header">
-                <h3><a href="${prefix}${slug}/" style="color: inherit; text-decoration: none;">${escapeHtml(project.title)}</a></h3>
-                <span class="badge">${escapeHtml(project.badge || '')}</span>
+                <h3><a href="${prefix}${slug}/">${escapeHtml(project.title)} ↗</a></h3>
+                <span class="badge details">${escapeHtml(project.badge || '')}</span>
               </div>
               <div class="card-role">${escapeHtml(project.role)} \u00b7 ${escapeHtml(project.period)}</div>
-              <p style="margin-top: 0.5rem;">${escapeHtml(project.description)}</p>
-              <div class="card-impact">
+              <p class="summary">${escapeHtml(project.description)}</p>
+              <div class="card-impact details">
                 ${(project.highlights || []).map((h) => `\u2022 ${escapeHtml(h)}`).join('<br>\n                ')}
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;">
-                <div class="tag-list" style="margin-top: 0;">
+              <div class="details">
+                <div class="tag-list">
                   ${tags}
                 </div>
                 ${actions}
@@ -125,7 +125,7 @@ function homeSections(data, lang, slugs) {
                   <span class="card-period">${escapeHtml(e.period)}</span>
                 </div>
                 <p class="muted" style="font-family: var(--font-mono); font-size: var(--text-xs); margin-top: 0.25rem;">${escapeHtml(e.school)}</p>
-                <a href="${escapeHtml(e.url)}" target="_blank" rel="noopener" class="btn" style="margin-top: 0.5rem; padding: 0.3rem 0.6rem;">${escapeHtml(e.urlLabel)} &rarr;</a>
+                <a href="${escapeHtml(e.url)}" target="_blank" rel="noopener" class="btn details">${escapeHtml(e.urlLabel)} &rarr;</a>
               </div>`,
     )
     .join('\n            ');
@@ -150,32 +150,20 @@ function homeSections(data, lang, slugs) {
       chome[`S${s.id}_${field}`] = escapeHtml(value == null ? '' : String(value));
     };
     slot('NAME', s.name);
-    slot('RAIL', s.rail);
-    slot('TAG', s.tag);
     slot('DEPTH', s.depth);
     slot('TITLE', s.title);
     slot('BLURB', s.blurb);
     slot('INSPECTOR', s.inspector);
-    slot('HINT', s.hint);
-    slot('PREV', s.prev);
-    slot('NEXT', s.next);
     if (s.arsenal) slot('ARSENAL', s.arsenal);
     if (s.how) slot('HOW', s.how);
   }
   for (const [key, value] of Object.entries(data.ui || {})) {
     chome[`UI_${snake(key)}`] = escapeHtml(value);
   }
-  // These land inside a <script>, where HTML entities are not decoded, so they
-  // are quoted as JSON rather than escaped as markup.
-  chome.SECTOR_NAMES_JS = JSON.stringify(sections.map((s) => s.name || ''));
-  chome.SECTOR_DEPTHS_JS = JSON.stringify(
-    sections.map((s) => String(s.depth || '').replace(/^[-+]/, '').replace(/px$/, '')),
-  );
-  chome.SECTOR_DESCRIPTIONS_JS = JSON.stringify(sections.map((s) => s.inspector || ''));
   chome.NAV_RAIL = sections
     .map(
-      (s, i) =>
-        `<button class="nav-sector-btn${i === 0 ? ' active' : ''}" data-target="${s.id}" onclick="window.spatialNav.jumpTo(${s.id})">${escapeHtml(s.rail || '')}</button>`,
+      (s) =>
+        `<button class="nav-sector-btn" aria-label="${escapeHtml(s.rail)}">0${s.id}<span> ${escapeHtml(s.name)}</span></button>`,
     )
     .join('\n      ');
 
@@ -207,7 +195,7 @@ function compileLanguage({ lang, dataFile, templateFile, outputFile, minifiedCss
   const slots = {
     META_TITLE: `${data.profile.name} // ${data.profile.title}`,
     META_DESCRIPTION: data.profile.bio,
-    STATUS_TEXT: data.profile.status.text,
+    STATUS: data.profile.status.indicator,
     LANGUAGES: data.profile.work_auth.languages,
     LOCATION: data.profile.location,
     PROFILE_NAME: data.profile.name,
@@ -217,23 +205,16 @@ function compileLanguage({ lang, dataFile, templateFile, outputFile, minifiedCss
     EMAIL: data.profile.contacts.email,
     GITHUB_URL: data.profile.contacts.github,
     LINKEDIN_URL: data.profile.contacts.linkedin,
-    WEBSITE_URL: data.profile.contacts.website,
-    CURRENT_YEAR: new Date().getFullYear().toString(),
   };
   for (const [key, value] of Object.entries(slots)) template = fill(template, key, escapeHtml(String(value)));
   for (const [key, value] of Object.entries(homeSections(data, lang, slugs))) template = fill(template, key, value);
 
   // Inject inlined minified CSS directly for 0-roundtrip initial paint
   template = fill(template, 'INLINE_CSS', minifiedCss);
+  template = fill(template, 'HOME_JS', fs.readFileSync(path.join(ROOT_DIR, 'src', 'home.js'), 'utf-8'));
 
   // Minify HTML output (strip comments and leading indentation)
   template = minifyHtml(template);
-
-  // Compute gzip size for the colophon stamp
-  const tempBuf = Buffer.from(template, 'utf-8');
-  const tempGzip = zlib.gzipSync(tempBuf);
-  const gzipKbStr = (tempGzip.length / 1024).toFixed(2) + ' KB';
-  template = fill(template, 'GZIP_SIZE', gzipKbStr);
 
   // Write HTML
   fs.mkdirSync(path.dirname(outputFile), { recursive: true });

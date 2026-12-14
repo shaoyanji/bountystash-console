@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-view="3d">
+<html lang="en" data-theme="dark" data-view="flat">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,89 +26,105 @@ var t = localStorage.getItem('theme') || 'dark';
 document.documentElement.setAttribute('data-theme', t);
 var v = localStorage.getItem('viewMode') || '3d';
 document.documentElement.setAttribute('data-view', v);
-} catch(e){}
+} catch(e){ document.documentElement.dataset.view = "3d"; }
 })();
 </script>
 <style>
-:root{--font-mono:ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;--font-sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;--text-xs:0.76rem;--text-sm:0.86rem;--text-base:0.98rem;--text-md:1.12rem;--text-lg:1.30rem;--text-xl:1.65rem;--text-display:clamp(2.0rem, 4vw, 3.0rem);--space-xs:0.35rem;--space-sm:0.75rem;--space-md:1.25rem;--space-lg:1.75rem;--space-xl:2.75rem;--bg:#07080a;--surface:#0e1017;--surface-hover:#151822;--border:#222634;--border-focus:#4f8eff;--text:#f0f2f5;--text-muted:#828898;--accent:#1f69ff;--accent-bright:#4f8eff;--accent-contrast:#ffffff;--shadow:#000000;--badge-bg:#141824;--code-bg:#090a10;--solar-fill:rgba(31, 105, 255, 0.15);--status-online:#00ff66;--hud-bg:rgba(14, 16, 23, 0.94);--inspector-width:360px}[data-theme="light"]{--bg:#f4f4ee;--surface:#ffffff;--surface-hover:#f7f7f2;--border:#141518;--border-focus:#0047ff;--text:#141518;--text-muted:#4e5361;--accent:#0047ff;--accent-bright:#0037cc;--accent-contrast:#ffffff;--shadow:#141518;--badge-bg:#e6e8ee;--code-bg:#e8ebf2;--solar-fill:rgba(0, 71, 255, 0.12);--status-online:#009933;--hud-bg:rgba(244, 244, 238, 0.96)}*, *::before, *::after{box-sizing:border-box;margin:0;padding:0}html, body{width:100%;height:100%;overflow:hidden;background-color:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}::selection{background:var(--accent);color:var(--accent-contrast)}:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}h1, h2, h3, h4{font-weight:800;line-height:1.15;letter-spacing:-0.035em;color:var(--text)}h1{font-size:var(--text-display)}h2{font-size:var(--text-xl);border-bottom:2px solid var(--border);padding-bottom:var(--space-xs);margin-bottom:var(--space-md)}h3{font-size:var(--text-lg)}p{margin-bottom:var(--space-sm);color:var(--text)}p.lead{font-size:var(--text-md);line-height:1.6}.muted{color:var(--text-muted)}.mono{font-family:var(--font-mono)}a{color:var(--accent-bright);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer;transition:color 0.15s ease}a:hover{color:var(--text);background-color:var(--accent);text-decoration:none}.btn{display:inline-flex;align-items:center;gap:var(--space-xs);font-family:var(--font-mono);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;text-decoration:none;background:var(--surface);color:var(--text);padding:0.5rem 0.9rem;border:2px solid var(--border);box-shadow:3px 3px 0 var(--shadow);cursor:pointer;transition:transform 0.1s ease, box-shadow 0.1s ease}.btn:hover{transform:translate(-2px, -2px);box-shadow:5px 5px 0 var(--accent);background:var(--surface-hover);color:var(--text)}.btn:active{transform:translate(2px, 2px);box-shadow:1px 1px 0 var(--accent)}.btn-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--border)}.btn-primary:hover{background:var(--accent-bright);color:var(--accent-contrast)}.spatial-hud-top{position:fixed;top:0;left:0;width:100%;height:48px;z-index:1000;display:flex;justify-content:space-between;align-items:center;padding:0 var(--space-md);background:var(--hud-bg);backdrop-filter:blur(10px);border-bottom:2px solid var(--border);font-family:var(--font-mono);font-size:var(--text-xs)}.spatial-hud-bottom{position:fixed;bottom:0;left:0;width:100%;height:44px;z-index:1000;display:flex;justify-content:space-between;align-items:center;padding:0 var(--space-md);background:var(--hud-bg);backdrop-filter:blur(10px);border-top:2px solid var(--border);font-family:var(--font-mono);font-size:var(--text-xs)}.sector-nav-rail{display:flex;align-items:center;gap:0.35rem}.nav-sector-btn{background:transparent;border:1.5px solid var(--border);color:var(--text-muted);font-family:var(--font-mono);font-size:0.72rem;font-weight:700;padding:0.22rem 0.6rem;cursor:pointer;transition:all 0.15s ease}.nav-sector-btn:hover{color:var(--text);border-color:var(--accent-bright)}.nav-sector-btn.active{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);box-shadow:2px 2px 0 var(--shadow)}.hud-control-btn{background:transparent;border:1.5px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:var(--text-xs);padding:0.22rem 0.55rem;cursor:pointer;font-weight:700;box-shadow:2px 2px 0 var(--shadow);transition:all 0.1s}.hud-control-btn:hover{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--status-online);box-shadow:0 0 6px var(--status-online)}#workspaceContainer{position:relative;width:100vw;height:calc(100vh - 92px);margin-top:48px;display:flex;overflow:hidden}#spatialViewport{position:relative;flex:1;height:100%;overflow:hidden;perspective:1100px;perspective-origin:50% 50%;display:flex;align-items:center;justify-content:center}#cameraWorld{position:relative;width:100%;height:100%;transform-style:preserve-3d;display:flex;align-items:center;justify-content:center}.sector-plane{position:absolute;top:50%;left:50%;width:min(840px, 92%);max-height:82vh;overflow-y:auto;background:var(--surface);border:2px solid var(--border);padding:var(--space-lg);box-shadow:6px 6px 0 var(--shadow);transform-origin:center center;transition:transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, filter 0.4s ease;scrollbar-width:thin;scrollbar-color:var(--border) transparent}.sector-plane::-webkit-scrollbar{width:6px}.sector-plane::-webkit-scrollbar-thumb{background:var(--border)}.sector-plane.plane-active{transform:translate(-50%, -50%) translate3d(0, 0, 0) scale(1);opacity:1;filter:blur(0px);pointer-events:auto;z-index:50;display:block}.sector-plane.plane-depth-1{transform:translate(-50%, -50%) translate3d(0, 0, -250px) scale(0.93);opacity:0.32;filter:blur(1.5px);pointer-events:none;z-index:20;display:block}.sector-plane.plane-depth-2{transform:translate(-50%, -50%) translate3d(0, 0, -500px) scale(0.86);opacity:0.10;filter:blur(3px);pointer-events:none;z-index:10;display:block}.sector-plane.plane-hidden{display:none !important;pointer-events:none !important;opacity:0 !important;z-index:0 !important}.sector-tag{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:var(--text-xs);font-weight:700;color:var(--accent-bright);text-transform:uppercase;margin-bottom:var(--space-xs);border-bottom:1px dashed var(--border);padding-bottom:0.35rem}.telemetry-strip{display:flex;flex-wrap:wrap;gap:var(--space-md);padding:var(--space-sm) 0;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);margin:var(--space-md) 0;font-family:var(--font-mono);font-size:var(--text-xs)}.telemetry-item strong{color:var(--accent-bright)}.cards-grid{display:grid;grid-template-columns:1fr;gap:var(--space-md)}.card{background:var(--surface);border:1.5px solid var(--border);padding:var(--space-md);box-shadow:3px 3px 0 var(--shadow)}.card-header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--space-xs);margin-bottom:var(--space-xs)}.card-period{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-muted)}.card-role{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--accent-bright);font-weight:700}.card-impact{border-left:3px solid var(--accent);padding-left:var(--space-sm);margin:var(--space-sm) 0;font-size:var(--text-sm);color:var(--text-muted);font-family:var(--font-mono)}.tag-list{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:var(--space-sm)}.badge{font-family:var(--font-mono);font-size:var(--text-xs);padding:0.15rem 0.45rem;background:var(--badge-bg);color:var(--text);border:1px solid var(--border);font-weight:600}.zoom-hint{display:flex;align-items:center;justify-content:space-between;margin-top:var(--space-md);padding:var(--space-xs) var(--space-sm);background:var(--badge-bg);border:1px dashed var(--border);font-family:var(--font-mono);font-size:var(--text-xs);color:var(--accent-bright)}#inspectorPane{width:var(--inspector-width);height:100%;border-left:2px solid var(--border);background:var(--surface);display:flex;flex-direction:column;z-index:100;box-shadow:-4px 0 10px rgba(0,0,0,0.3);font-family:var(--font-mono)}.inspector-header{padding:0.6rem var(--space-sm);border-bottom:2px solid var(--border);background:var(--badge-bg);display:flex;justify-content:space-between;align-items:center;font-size:var(--text-xs);font-weight:700}.inspector-body{flex:1;overflow-y:auto;padding:var(--space-sm);display:flex;flex-direction:column;gap:var(--space-sm)}.inspector-footer{padding:0.4rem var(--space-sm);border-top:1px dashed var(--border);background:var(--badge-bg);font-size:0.72rem;display:flex;justify-content:space-between;align-items:center;color:var(--text-muted)}.visual-stage{border:1.5px solid var(--border);background:var(--code-bg);padding:0.75rem;position:relative;overflow:hidden;box-shadow:2px 2px 0 var(--shadow)}[data-theme="light"] #inspectorPane{box-shadow:-4px 0 10px rgba(0,0,0,0.06)}[data-theme="light"] .scanline{opacity:0.2}.visual-stage-header{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--accent-bright);font-weight:700;margin-bottom:0.5rem;border-bottom:1px solid var(--border);padding-bottom:0.25rem}.scanline{position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg, transparent, var(--accent-bright), transparent);animation:scanAnim 3s linear infinite;opacity:0.6;pointer-events:none}@keyframes scanAnim{0%{top:0%}100%{top:100%}}.radar-pulse{animation:pulseAnim 2.5s ease-out infinite;transform-origin:center}@keyframes pulseAnim{0%{r:10;opacity:0.8}100%{r:50;opacity:0}}.cyber-metric-row{display:flex;justify-content:space-between;font-size:0.75rem;padding:0.25rem 0;border-bottom:1px dotted var(--border)}.cyber-metric-row span:last-child{color:var(--text);font-weight:700}html[data-view="flat"], html[data-view="flat"] body{width:100% !important;height:100% !important;overflow:hidden !important}html[data-view="flat"] #workspaceContainer{position:relative !important;width:100vw !important;height:calc(100vh - 92px) !important;margin-top:48px !important;display:flex !important;overflow:hidden !important}html[data-view="flat"] #spatialViewport{flex:1 !important;min-width:0 !important;height:100% !important;overflow-y:auto !important;overflow-x:hidden !important;perspective:none !important;display:block !important;padding:var(--space-lg) var(--space-md) var(--space-xl) var(--space-md) !important;scrollbar-width:thin;scrollbar-color:var(--accent) var(--surface);scroll-behavior:smooth}html[data-view="flat"] #spatialViewport::-webkit-scrollbar{width:7px}html[data-view="flat"] #spatialViewport::-webkit-scrollbar-track{background:var(--surface);border-left:1px solid var(--border)}html[data-view="flat"] #spatialViewport::-webkit-scrollbar-thumb{background:var(--border-focus, #4f8eff)}html[data-view="flat"] #spatialViewport::-webkit-scrollbar-thumb:hover{background:var(--accent-bright)}html[data-view="flat"] #cameraWorld{display:block !important;position:static !important;transform:none !important;width:100% !important;max-width:840px !important;margin:0 auto !important;height:auto !important}html[data-view="flat"] .sector-plane{position:relative !important;top:auto !important;left:auto !important;transform:none !important;margin:0 0 var(--space-xl) 0 !important;max-height:none !important;height:auto !important;overflow:visible !important;opacity:1 !important;filter:none !important;pointer-events:auto !important;display:block !important;width:100% !important;scroll-margin-top:var(--space-md) !important}html[data-view="flat"] .sector-plane:last-child{margin-bottom:var(--space-xl) !important}html[data-view="flat"] #inspectorPane{display:flex !important;width:var(--inspector-width) !important;height:100% !important;flex-shrink:0 !important;border-left:2px solid var(--border) !important;background:var(--surface) !important;z-index:100 !important}html[data-view="flat"] .zoom-hint{display:none !important}@media (max-width:1024px){#inspectorPane, html[data-view="flat"] #inspectorPane{display:none !important}}@media (max-width:640px){.sector-plane{width:96%;padding:var(--space-md)}.spatial-hud-top, .spatial-hud-bottom{padding:0 0.5rem}.nav-sector-btn{padding:0.18rem 0.35rem;font-size:0.65rem}}body.crt-enabled::after{content:"";position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);background-size:100% 4px;z-index:9999;pointer-events:none;opacity:0.65}[data-theme="light"] body.crt-enabled::after{background:linear-gradient(rgba(240, 240, 240, 0) 50%, rgba(0, 0, 0, 0.08) 50%);background-size:100% 4px}
+:root{--font-mono:ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;--font-sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;--text-xs:0.76rem;--text-sm:0.86rem;--text-base:0.98rem;--text-md:1.12rem;--text-lg:1.30rem;--text-xl:1.65rem;--text-display:clamp(2.0rem, 4vw, 3.0rem);--space-xs:0.35rem;--space-sm:0.75rem;--space-md:1.25rem;--space-lg:1.75rem;--space-xl:2.75rem;--bg:#07080a;--surface:#0e1017;--surface-hover:#151822;--border:#30394c;--text:#f0f2f5;--text-muted:#a2adbf;--accent:#1f69ff;--accent-bright:#71a5ff;--accent-contrast:#ffffff;--shadow:#000000;--badge-bg:#141824;--code-bg:#090a10;--status-online:#00ff66;--hud-bg:rgba(14, 16, 23, 0.94)}[data-theme="light"]{--bg:#f4f4ee;--surface:#ffffff;--surface-hover:#f7f7f2;--border:#141518;--text:#141518;--text-muted:#4e5361;--accent:#0047ff;--accent-bright:#0037cc;--accent-contrast:#ffffff;--shadow:#141518;--badge-bg:#e6e8ee;--code-bg:#e8ebf2;--status-online:#009933;--hud-bg:rgba(244, 244, 238, 0.96)}*, *::before, *::after{box-sizing:border-box;margin:0;padding:0}html, body{width:100%;height:100%;overflow:hidden;background-color:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}::selection{background:var(--accent);color:var(--accent-contrast)}:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}h1, h2, h3, h4{font-weight:800;line-height:1.15;letter-spacing:-0.035em;color:var(--text)}h1{font-size:var(--text-display)}h2{font-size:var(--text-xl);border-bottom:2px solid var(--border);padding-bottom:var(--space-xs);margin-bottom:var(--space-md)}h3{font-size:var(--text-lg)}p{margin-bottom:var(--space-sm);color:var(--text)}p.lead{font-size:var(--text-md);line-height:1.6}.muted{color:var(--text-muted)}.mono{font-family:var(--font-mono)}a{color:var(--accent-bright);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer;transition:color 0.15s ease}a:hover{color:var(--text);background-color:var(--accent);text-decoration:none}.btn{display:inline-flex;align-items:center;gap:var(--space-xs);font-family:var(--font-mono);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;text-decoration:none;background:var(--surface);color:var(--text);padding:0.5rem 0.9rem;border:2px solid var(--border);box-shadow:3px 3px 0 var(--shadow);cursor:pointer;transition:transform 0.1s ease, box-shadow 0.1s ease}.btn:hover{transform:translate(-2px, -2px);box-shadow:5px 5px 0 var(--accent);background:var(--surface-hover);color:var(--text)}.btn:active{transform:translate(2px, 2px);box-shadow:1px 1px 0 var(--accent)}.btn-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--border)}.btn-primary:hover{background:var(--accent-bright);color:var(--accent-contrast)}.telemetry-strip{display:flex;flex-wrap:wrap;gap:var(--space-md);padding:var(--space-sm) 0;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);margin:var(--space-md) 0;font-family:var(--font-mono);font-size:var(--text-xs)}.telemetry-item strong{color:var(--accent-bright)}.cards-grid{display:grid;grid-template-columns:minmax(0, 1fr);gap:var(--space-md)}.card{background:var(--surface);border:1.5px solid var(--border);padding:var(--space-md);box-shadow:3px 3px 0 var(--shadow)}.card-header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--space-xs);margin-bottom:var(--space-xs)}.card-period{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-muted)}.card-role{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--accent-bright);font-weight:700}.card-impact{border-left:3px solid var(--accent);padding-left:var(--space-sm);margin:var(--space-sm) 0;font-size:var(--text-sm);color:var(--text-muted);font-family:var(--font-mono)}.tag-list{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:var(--space-sm)}.badge{font-family:var(--font-mono);font-size:var(--text-xs);padding:0.15rem 0.45rem;background:var(--badge-bg);color:var(--text);border:1px solid var(--border);font-weight:600}body.crt-enabled::after{content:"";position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);background-size:100% 4px;z-index:9999;pointer-events:none;opacity:0.28}[data-theme="light"] body.crt-enabled::after{background:linear-gradient(rgba(240, 240, 240, 0) 50%, rgba(0, 0, 0, 0.08) 50%);background-size:100% 4px}body{height:100dvh;display:grid;grid-template-columns:minmax(0, 1fr);grid-template-rows:auto minmax(0, 1fr) auto;overflow-wrap:anywhere}.spatial-hud-top, .spatial-hud-bottom, .card-actions, .sector-tag{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font:bold var(--text-xs) var(--font-mono)}.spatial-hud-top, .spatial-hud-bottom{background:var(--hud-bg);padding:.75rem 3vw;flex-wrap:wrap;z-index:1}.spatial-hud-top{border-bottom:1px solid var(--border)}.spatial-hud-bottom{border-top:1px solid var(--border)}.brand{color:var(--text);font-size:1.1rem;letter-spacing:-.04em;text-decoration:none}.brand b, .sector-tag, .advance{color:var(--accent-bright)}#liveClock{color:var(--text-muted);margin:0 auto 0 1rem}.status-dot{display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--status-online);margin-right:.45rem}.availability{color:var(--text-muted)}.controls, .sector-nav-rail{display:flex;gap:.35rem}button, .hud-control-btn{padding:.55rem .75rem;border:1px solid var(--border);background:transparent;font:inherit;color:inherit;text-decoration:none;cursor:pointer}.hud-control-btn[aria-pressed="false"]{color:var(--text-muted)}.hud-control-btn[aria-pressed="true"]{color:var(--accent-bright)}.sector-nav-rail{margin:auto;width:min(100%, 68rem)}.sector-nav-rail button{min-height:40px;min-width:36px}.nav-sector-btn{flex:1;color:var(--text-muted)}button:hover, .hud-control-btn:hover{background:var(--surface-hover);color:var(--text);border-color:var(--accent-bright)}button[aria-current]{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{cursor:default;opacity:.35}#workspaceContainer, #spatialViewport, #cameraWorld{min-width:0;min-height:0;height:100%}#spatialViewport{overflow:clip;perspective:1400px;padding:clamp(10px, 3vmin, 40px)}#cameraWorld{display:grid;grid-template:minmax(0, 1fr) / minmax(0, 1fr);place-items:center;transform-style:preserve-3d}.sector-plane{position:relative;width:min(100%, 840px);max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--border);padding:clamp(14px, 3vmin, 32px);scrollbar-width:thin}.sector-tag{letter-spacing:.09em;margin-bottom:1rem}.console #workspaceContainer{background:radial-gradient(var(--border) .8px, transparent 1px) center / 20px 20px}.console #spatialViewport{perspective:none;display:grid;grid-template:minmax(0, 1fr) / minmax(0, 1fr);padding-top:clamp(32px, 7vh, 76px)}.console #cameraWorld{transform-style:flat;width:100%;margin:auto;max-width:68rem;max-height:37rem;position:relative}.console .sector-plane{display:grid;grid-template-columns:minmax(0, 1fr) 33%;grid-template-rows:minmax(0, 1fr) auto;width:100%;padding:0;box-shadow:0 14px 44px #0003}[data-view="3d"] .console .sector-plane{position:absolute;inset:0;height:100%;overflow:clip;transition:transform .5s cubic-bezier(.34,0,.24,1), opacity .26s}[data-view="3d"] .copy, [data-view="3d"] .visual-stage > *, .card-actions{transition:opacity .2s .12s}.sector-plane[inert] .copy, .sector-plane[inert] .visual-stage > *, .sector-plane[inert] .card-actions{opacity:0;transition:opacity .13s}.sector-plane[data-layer="0"]{z-index:3}.sector-plane[inert]{opacity:0;transform:perspective(1400px) translateZ(-700px);border-color:var(--accent-bright)}[data-view="3d"] .sector-plane[data-layer="past"]{z-index:4;transform:scale(1.52);transition:transform .36s ease-out, opacity .23s}.sector-plane[data-layer="1"]{z-index:2;transform:perspective(1400px) translate3d(0, calc(-7% - 14px), -196px);opacity:.76}.sector-plane[data-layer="2"]{z-index:1;transform:perspective(1400px) translate3d(0, calc(-14% - 30px), -392px);opacity:.48}.copy{display:flex;flex-direction:column;padding:clamp(18px, 4vmin, 44px);min-width:0}.content{margin:auto 0}.console h1{font-size:clamp(3rem, 7vw, 6rem);letter-spacing:-.07em;line-height:1}.console h2{font-size:clamp(1.55rem, 3vw, 2.6rem);border:none;margin-bottom:.65rem}.console .lead{margin:.8rem 0 .4rem;font-size:clamp(1.1rem, 2vw, 1.42rem);font-weight:600;line-height:1.25;letter-spacing:-.02em}.subtitle{color:var(--accent-bright);font:.86rem/1.5 var(--font-mono)}.summary{color:var(--text-muted);margin:1.2rem 0}.console .tag-list{gap:.55rem}.console .btn{border-width:1px;padding:.65rem .85rem;box-shadow:none}.card-actions{grid-column:1 / -1;padding:.75rem clamp(14px, 4vmin, 44px);border-top:1px solid var(--border)}.card-actions button{min-height:38px}.zoom-hint{font-weight:normal;color:var(--text-muted)}.read{border-color:transparent;padding-left:0}.advance{border-color:var(--accent-bright)}.card-header a{color:var(--text);text-decoration:none}.work-link{display:inline-block;font-size:.8rem;margin-top:1rem}[data-view="3d"] .details, [data-view="3d"] article:not(:only-child) .summary{display:none}[data-view="3d"] .cards-grid{gap:0}[data-view="3d"] .cards-grid .card{background:none;border:0;border-top:1px solid var(--border);box-shadow:none;padding:1rem 0}[data-view="3d"] .card-header{margin-bottom:.25rem}[data-view="3d"] .card-header h3{font-size:1.15rem}[data-view="3d"] .compact .summary, [data-view="3d"] .compact .blurb, [data-view="3d"] .small .card-role, [data-view="3d"] .small .card p, [data-view="3d"] .small .card-period, [data-view="3d"] .small .subtitle, [data-view="3d"] .small .tag-list a:nth-child(n+2), [data-view="3d"] .minimal .content > *:not(h1,h2,.lead), [data-view="3d"] .minimal .sector-tag{display:none}[data-view="3d"] .small .cards-grid .card{padding:.5rem 0}.console .small h2{font-size:1.35rem}.visual-stage{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px, 4vmin, 44px);background-color:#124cde;background-image:linear-gradient(#fff1 1px, transparent 1px), linear-gradient(90deg, #fff1 1px, transparent 1px);background-size:24px 24px;color:white;font:bold .76rem/1.55 var(--font-mono);--text:white;--text-muted:#e0ecff;--border:#a3caff;--accent-bright:white;--badge-bg:#1646b4;--surface:#1646b4;--status-online:#aaffd5;--solar-fill:#ffffff33}.visual-stage svg{width:100%;height:auto;min-height:0}.sweep{animation:sweep 8s linear infinite;transform-origin:center}@keyframes sweep{to{transform:rotate(360deg)}}[data-view="flat"] #spatialViewport{display:block;overflow:auto;perspective:none;padding-top:1rem}[data-view="flat"] #cameraWorld{display:block;height:auto;max-height:none;transform:none !important}[data-view="flat"] .sector-plane{margin:0 auto 2rem;max-height:none;overflow:visible;scroll-margin-top:1rem;grid-template-rows:auto}[data-view="flat"] .card-actions{display:none}[data-view="flat"] .visual-stage{position:sticky;top:0;align-self:start;gap:1.25rem}div.details{margin:1.4rem 0}.details.mono{font-size:.86rem}.details .tag-list, .details .cards-grid{margin:.75rem 0}@media (max-width:1000px){.spatial-hud-top > div:nth-child(2){display:none}.nav-sector-btn{padding-inline:.2rem}}@media (max-width:800px){.console .sector-plane{grid-template-columns:minmax(0, 1fr)}.visual-stage, .nav-sector-btn span, #liveClock, .zoom-hint{display:none}.console #cameraWorld{max-width:38rem}.spatial-hud-top > div:first-child{display:none !important}}@media (max-width:560px), (max-height:520px){.spatial-hud-top, .spatial-hud-bottom{padding:.45rem}.hud-control-btn{padding:.5rem .35rem}.brand{font-size:.9rem}.console .btn{padding:.55rem}#sector0 .content > .tag-list{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr))}#sector0 .tag-list a{justify-content:center}#sector0.small .tag-list a:first-child{grid-column:1 / -1}.card-actions{padding-block:.4rem}.card-actions button{padding-inline:.4rem}.console .card{padding:.7rem}.console .card-header h3{font-size:1rem}.summary{font-size:.93rem}.sector-nav-rail button{min-height:36px;padding:.35rem}.sector-tag{margin-bottom:.55rem}}@media (max-width:380px){.brand b{display:none}.controls{gap:.2rem}}@media (max-width:350px){.brand{display:none}.controls{margin:auto}}@media (max-height:430px){.console #spatialViewport{padding-block:10px}.copy{padding:10px}.console h1{font-size:2rem}.console .lead{font-size:1rem}.visual-stage{padding:10px}}@media (prefers-reduced-motion:reduce){*, *::before, *::after{animation:none !important;transition:none !important}}
 </style>
 </head>
-<body>
+<body class="console">
 <header class="spatial-hud-top">
-<div style="display: flex; align-items: center; gap: 0.75rem;">
-<span class="status-dot"></span>
-<strong>MATT JI</strong>
-<span class="muted">// Gutach im Breisgau / Freiburg, Germany (Remote)</span>
-</div>
-<div id="hudCoordinates" style="color: var(--accent-bright); font-weight: 700;">
-[ DEPTH: Z 0000 // SECTOR: 00 CONSOLE ]
-</div>
-<div style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-<span class="hud-control-btn" style="cursor: default;">[ <span style="color: var(--accent-bright);">EN</span> | <a href="/de/" style="color: var(--text-muted); text-decoration: none;">DE</a> ]</span>
-<button id="crtToggleBtn" class="hud-control-btn" aria-label="Toggle CRT scanline filter">[ CRT: <span id="crtLabel">ON</span> ]</button>
-<button id="sfxToggleBtn" class="hud-control-btn" aria-label="Toggle sound effects">[ SFX: <span id="sfxLabel">MUTE</span> ]</button>
-<button id="viewToggleBtn" class="hud-control-btn" aria-label="Toggle 3D spatial or flat document view">[ VIEW: <span id="viewLabel">3D HUD</span> ]</button>
-<button id="themeToggleBtn" class="hud-control-btn" aria-label="Toggle dark or light theme">[ <span id="themeLabel">DARK</span> ]</button>
+<a class="brand" href="/"><b>//</b> bountystash</a>
+<span id="liveClock"></span>
+<div class="controls">
+<a class="hud-control-btn" href="/de/">DE</a>
+<button id="crtToggleBtn" class="hud-control-btn" aria-label="Toggle CRT scanline filter" title="Toggle CRT scanline filter">CRT</button>
+<button id="sfxToggleBtn" class="hud-control-btn" aria-label="Toggle sound effects" title="Toggle sound effects">SFX</button>
+<button id="viewToggleBtn" class="hud-control-btn" aria-label="Toggle 3D spatial or flat document view" title="Toggle 3D spatial or flat document view">3D</button>
+<button id="themeToggleBtn" class="hud-control-btn" aria-label="Toggle dark or light theme" title="Toggle dark or light theme">DARK</button>
 </div>
 </header>
-<div id="workspaceContainer">
+<main id="workspaceContainer">
 <div id="spatialViewport">
 <div id="cameraWorld">
-<section class="sector-plane plane-active" id="sector0" data-sector="0" data-name="CONSOLE">
+<section class="sector-plane" id="sector0" tabindex="-1" aria-label="CONSOLE">
+<div class="copy">
 <div class="sector-tag">
-<span>// SECTOR 00 : IDENTITY &amp; DISPATCH</span>
-<span class="mono">DEPTH: 0000px</span>
+<span>00 / CONSOLE</span>
+<span class="availability"><i class="status-dot"></i>Available</span>
 </div>
-<h1 style="margin: 0.5rem 0;">Matt Ji</h1>
-<p class="lead"><strong>Senior Systems &amp; Infrastructure Engineer</strong></p>
-<p class="muted" style="margin-bottom: 0.75rem;">Go • NixOS • Distributed Systems • Energy &amp; Quantitative Infrastructure</p>
-<p>Systems engineer with a background in engineering, quantitative economics, and energy systems (Colorado School of Mines &amp; University of Freiburg). I design concurrent Go services, declarative NixOS fleet infrastructure, and quantitative data pipelines. Experienced managing risk and telemetry across $100M+ in renewable capital assets.</p>
-<div class="telemetry-strip">
-<div class="telemetry-item">Renewable Portfolio Ops: <strong>$100M+</strong></div>
+<div class="content">
+<h1>Matt Ji</h1>
+<p class="lead">Senior Systems &amp; Infrastructure Engineer</p>
+<p class="subtitle">Go • NixOS • Distributed Systems • Energy &amp; Quantitative Infrastructure</p>
+<p class="summary">Systems engineer with a background in engineering, quantitative economics, and energy systems (Colorado School of Mines &amp; University of Freiburg). I design concurrent Go services, declarative NixOS fleet infrastructure, and quantitative data pipelines. Experienced managing risk and telemetry across $100M+ in renewable capital assets.</p>
+<div class="details mono">
+<div class="telemetry-strip"><div class="telemetry-item">Renewable Portfolio Ops: <strong>$100M+</strong></div>
 <div class="telemetry-item">Engineering Alma Mater: <strong>Mines &amp; Freiburg</strong></div>
 <div class="telemetry-item">Primary Stack: <strong>Go &amp; NixOS</strong></div>
-<div class="telemetry-item">Legal Status: <strong>US &amp; German PR</strong></div>
+<div class="telemetry-item">Legal Status: <strong>US &amp; German PR</strong></div></div>
+Status · US Citizen · German Permanent Residence (Niederlassungserlaubnis)<br>
+Languages · English (Native) · German (B2)<br>
+Availability · Notice period: Flexible / Available on short notice
 </div>
-<div style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 1.25rem;">
-• Status: <strong>US Citizen</strong> · <strong>German Permanent Residence (Niederlassungserlaubnis)</strong><br>
-• Languages: <strong>English (Native) · German (B2)</strong><br>
-• Availability: <strong>Notice period: Flexible / Available on short notice</strong>
-</div>
-<div class="tag-list" style="margin-bottom: 1rem;">
-<a href="mailto:matt@bountystash.com" class="btn btn-primary">✉ Email Me</a>
-<a href="/contact/" class="btn">Contact Form</a>
-<a href="https://github.com/shaoyanji" target="_blank" rel="noopener" class="btn">GitHub Profile</a>
+<div class="tag-list">
+<a href="/contact/" class="btn btn-primary">Contact Form ↗</a>
+<a href="mailto:matt@bountystash.com" class="btn">✉ Email Me</a>
+<a href="https://github.com/shaoyanji" target="_blank" rel="noopener" class="btn">GitHub</a>
 <a href="https://linkedin.com/in/mattji" target="_blank" rel="noopener" class="btn">LinkedIn</a>
-<button class="btn" onclick="window.spatialNav.jumpTo(1)">Enter Systems Sector →</button>
 </div>
-<div class="zoom-hint">
-<span>[ NAV: MOUSE WHEEL / ARROW DOWN TO ZOOM INTO SECTOR 01 ]</span>
-<button class="btn" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;" onclick="window.spatialNav.jumpTo(1)">Zoom In ↓</button>
+</div>
+</div>
+<aside class="visual-stage">
+<span>Z / 0000px</span>
+<svg viewBox="0 0 240 240" fill="none" stroke="currentColor">
+<circle cx="120" cy="120" r="112" stroke-dasharray="1 5.28" stroke-width="5"/>
+<circle cx="120" cy="120" r="104"/>
+<circle cx="120" cy="120" r="76" opacity=".5"/>
+<circle cx="120" cy="120" r="46" opacity=".5"/>
+<path d="M0 120H240M120 0V240M47 47L193 193M47 193L193 47" opacity=".45" stroke-dasharray="3"/>
+<g class="sweep">
+<path d="M120 120L120 16A104 104 0 0 1 210 68Z" fill="currentColor" stroke="none" opacity=".14"/>
+<path d="M120 120L210 68"/>
+</g>
+<g fill="currentColor">
+<circle cx="120" cy="120" r="4"/>
+<circle cx="84" cy="65" r="2"/>
+<circle cx="148" cy="158" r="2"/>
+<circle cx="187" cy="80" r="3"/>
+</g>
+<circle cx="187" cy="80" r="9"/>
+</svg>
+<span>Gutach im Breisgau / Freiburg, Germany (Remote)</span>
+<p class="details">Primary terminal station. Core identity, legal work status, and direct communication dispatch channels.</p>
+</aside>
+<div class="card-actions">
+<button class="read">Full details +</button>
+<span class="zoom-hint">Scroll to zoom</span>
+<button class="advance">SYSTEMS ↓</button>
 </div>
 </section>
-<section class="sector-plane plane-depth-1" id="sector1" data-sector="1" data-name="SYSTEMS">
-<div class="sector-tag">
-<span>// SECTOR 01 : SYSTEMS &amp; DISTRIBUTED INFRASTRUCTURE</span>
-<span class="mono">DEPTH: -0600px</span>
-</div>
+<section class="sector-plane" id="sector1" tabindex="-1" aria-label="SYSTEMS">
+<div class="copy">
+<div class="sector-tag">01 / SYSTEMS</div>
+<div class="content">
 <h2>Core Systems &amp; Fleet Infrastructure</h2>
-<p class="muted">Deterministic Go servers, append-only event ledgers, and zero-drift declarative Linux fleets.</p>
-<p class="mono" style="margin-top: 0.5rem;"><a href="/work/" style="text-decoration: none;">[ ALL CASE STUDIES → ]</a></p>
-<div class="cards-grid" style="margin-top: 1rem;">
-<article class="card">
+<p class="muted blurb">Deterministic Go servers, append-only event ledgers, and zero-drift declarative Linux fleets.</p>
+<div class="cards-grid"><article class="card">
 <div class="card-header">
-<h3><a href="/work/multi-host-declarative-nixos-infrastructure/" style="color: inherit; text-decoration: none;">Multi-Host Declarative NixOS Infrastructure</a></h3>
-<span class="badge">NIXCONFIG</span>
+<h3><a href="/work/multi-host-declarative-nixos-infrastructure/">Multi-Host Declarative NixOS Infrastructure ↗</a></h3>
+<span class="badge details">NIXCONFIG</span>
 </div>
 <div class="card-role">Personal Infrastructure Fleet · Active</div>
-<p style="margin-top: 0.5rem;">Production-grade, fully reproducible multi-host fleet (NAS, workstations, cloud endpoints) managed with Nix Flakes. Features a custom SSH Certificate Authority with automated rotation, age/SOPS secret encryption, automated self-upgrades, and a Taskfile control plane.</p>
-<div class="card-impact">
+<p class="summary">Production-grade, fully reproducible multi-host fleet (NAS, workstations, cloud endpoints) managed with Nix Flakes. Features a custom SSH Certificate Authority with automated rotation, age/SOPS secret encryption, automated self-upgrades, and a Taskfile control plane.</p>
+<div class="card-impact details">
 • Zero manual server configuration or configuration drift<br>
 • Short-lived SSH certificates instead of authorized_keys clutter<br>
 • ZFS/Btrfs storage, ZRAM tmpfs IO diet, and hermetic CI/CD automation
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;">
-<div class="tag-list" style="margin-top: 0;">
+<div class="details">
+<div class="tag-list">
 <span class="badge">#NixOS</span>
 <span class="badge">#Nix Flakes</span>
 <span class="badge">#SSH CA</span>
@@ -123,18 +139,18 @@ document.documentElement.setAttribute('data-view', v);
 </article>
 <article class="card">
 <div class="card-header">
-<h3><a href="/work/bountystash-deterministic-work-engine/" style="color: inherit; text-decoration: none;">Bountystash: Deterministic Work Engine</a></h3>
-<span class="badge">BOUNTYSTASH</span>
+<h3><a href="/work/bountystash-deterministic-work-engine/">Bountystash: Deterministic Work Engine ↗</a></h3>
+<span class="badge details">BOUNTYSTASH</span>
 </div>
 <div class="card-role">Creator &amp; Systems Architect · 2024 — Present</div>
-<p style="margin-top: 0.5rem;">Thin, server-rendered Go application turning unstructured task requirements into immutable, content-addressed specifications. Features append-only event sourcing, a keyboard-first terminal UI, and curl-friendly endpoints.</p>
-<div class="card-impact">
+<p class="summary">Thin, server-rendered Go application turning unstructured task requirements into immutable, content-addressed specifications. Features append-only event sourcing, a keyboard-first terminal UI, and curl-friendly endpoints.</p>
+<div class="card-impact details">
 • Single-binary deployment with sub-millisecond route resolution<br>
 • Content hashes and projection quotient hashes for tamper-evident versioning<br>
 • Dual surface: markdown for agents, clean HTML for browsers, TUI for humans
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;">
-<div class="tag-list" style="margin-top: 0;">
+<div class="details">
+<div class="tag-list">
 <span class="badge">#Go</span>
 <span class="badge">#PostgreSQL</span>
 <span class="badge">#Nix Flakes</span>
@@ -145,35 +161,41 @@ document.documentElement.setAttribute('data-view', v);
 <a href="https://github.com/shaoyanji/bountystash" target="_blank" rel="noopener" class="btn btn-primary" style="padding: 0.4rem 0.85rem;">Inspect Source Code (GitHub) &rarr;</a>
 </div>
 </div>
-</article>
+</article></div>
+<a class="mono work-link" href="/work/">[ ALL CASE STUDIES → ]</a>
 </div>
-<div class="zoom-hint">
-<button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(0)">↑ Console</button>
-<span>[ NAVIGATE: WHEEL / ARROWS TO FLY TO SECTOR 02 ]</span>
-<button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(2)">Sector 02: Algorithms ↓</button>
+</div>
+<aside class="visual-stage">
+<span>Z / -0600px</span>
+<svg width="220" height="140" viewBox="0 0 200 120"><rect x="10" y="45" width="45" height="26" fill="var(--badge-bg)" stroke="var(--border)" stroke-width="1.5"/><text x="18" y="61" fill="var(--text)" font-size="7" font-family="monospace">INTAKE</text><line x1="55" y1="58" x2="80" y2="58" stroke="var(--accent-bright)" stroke-width="1.5" stroke-dasharray="3,2"/><rect x="80" y="40" width="50" height="36" fill="var(--badge-bg)" stroke="var(--accent-bright)" stroke-width="1.5"/><text x="86" y="55" fill="var(--accent-bright)" font-size="6" font-family="monospace">EXACT HASH</text><text x="86" y="66" fill="var(--text-muted)" font-size="5" font-family="monospace">QUOTIENT</text><line x1="130" y1="58" x2="155" y2="58" stroke="var(--accent-bright)" stroke-width="1.5"/><rect x="155" y="45" width="40" height="26" fill="var(--badge-bg)" stroke="var(--border)" stroke-width="1.5"/><text x="160" y="61" fill="var(--status-online)" font-size="6" font-family="monospace">LEDGER</text><circle cx="100" cy="18" r="7" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="1"/><text x="92" y="11" fill="var(--text-muted)" font-size="5" font-family="monospace">frieren (NAS)</text><line x1="100" y1="25" x2="100" y2="40" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,2"/></svg>
+<span>NixOS / Go</span>
+<p class="details">Deterministic Go backend and declarative multi-host NixOS fleet. Append-only event ledgers and hermetic CI.</p>
+</aside>
+<div class="card-actions">
+<button class="read">Full details +</button>
+<button class="advance">ALGORITHMS ↓</button>
 </div>
 </section>
-<section class="sector-plane plane-depth-2" id="sector2" data-sector="2" data-name="ALGORITHMS">
-<div class="sector-tag">
-<span>// SECTOR 02 : ALGORITHMIC RESEARCH &amp; STREAMING AUTOMATA</span>
-<span class="mono">DEPTH: -1200px</span>
-</div>
+<section class="sector-plane" id="sector2" tabindex="-1" aria-label="ALGORITHMS">
+<div class="copy">
+<div class="sector-tag">02 / ALGORITHMS</div>
+<div class="content">
 <h2>Algorithmic State Machines &amp; Research</h2>
-<p class="muted">Novel radix encodings, bounded per-step work stream sensing, and tokenization research.</p>
-<article class="card">
+<p class="muted blurb">Novel radix encodings, bounded per-step work stream sensing, and tokenization research.</p>
+<div class="cards-grid"><article class="card">
 <div class="card-header">
-<h3><a href="/work/fibtransponder-fibonacci-streaming-state-machine/" style="color: inherit; text-decoration: none;">fibtransponder: Fibonacci Streaming State Machine</a></h3>
-<span class="badge">GO RESEARCH BASELINE</span>
+<h3><a href="/work/fibtransponder-fibonacci-streaming-state-machine/">fibtransponder: Fibonacci Streaming State Machine ↗</a></h3>
+<span class="badge details">GO RESEARCH BASELINE</span>
 </div>
 <div class="card-role">Research &amp; Implementation (Go) · 2026</div>
-<p style="margin-top: 0.5rem;">An experimental tokenization and semantic sensing substrate built around a Fibonacci-radix streaming state machine (FSVM). Evaluates bounded per-step work bitstream ingestion, structural calibration via adjacency width, and Zobrist hash seed tables.</p>
-<div class="card-impact">
+<p class="summary">An experimental tokenization and semantic sensing substrate built around a Fibonacci-radix streaming state machine (FSVM). Evaluates bounded per-step work bitstream ingestion, structural calibration via adjacency width, and Zobrist hash seed tables.</p>
+<div class="card-impact details">
 • Canonical thesis: structural calibration via adjacency width is demonstrated; width selects locality sensitivity<br>
 • Corpus falsification: proved that seed-only Zobrist calibration does not create detector diversity<br>
 • Sensitivity shift: varying adjacency width triggers a demonstrable prose-first to code-first transition
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;">
-<div class="tag-list" style="margin-top: 0;">
+<div class="details">
+<div class="tag-list">
 <span class="badge">#Go</span>
 <span class="badge">#State Machines</span>
 <span class="badge">#Fibonacci Radix</span>
@@ -185,11 +207,10 @@ document.documentElement.setAttribute('data-view', v);
 <a href="https://github.com/shaoyanji/fibtransponder/blob/master/REPORT_CORPUS.md" target="_blank" rel="noopener" class="btn btn-primary" style="padding: 0.4rem 0.85rem;">Corpus Report &rarr;</a>
 </div>
 </div>
-</article>
-<div style="margin-top: 1.25rem;">
+</article></div>
+<div class="details">
 <h3>Core Technical Arsenal</h3>
-<div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 0.5rem;">
-<div class="card" style="padding: 0.75rem;">
+<div class="cards-grid"><div class="card" style="padding: 0.75rem;">
 <h4 style="font-size: var(--text-sm); margin-bottom: 0.35rem;">Systems &amp; Concurrency (Go / Python)</h4>
 <p class="muted" style="font-family: var(--font-mono); font-size: var(--text-xs); margin: 0;">Go (Golang) · Concurrency &amp; Channels · Kafka &amp; Event Streaming · PostgreSQL · Redis · gRPC &amp; REST APIs · State Machines</p>
 </div>
@@ -200,36 +221,41 @@ document.documentElement.setAttribute('data-view', v);
 <div class="card" style="padding: 0.75rem;">
 <h4 style="font-size: var(--text-sm); margin-bottom: 0.35rem;">Energy, Finance &amp; Domain Modeling</h4>
 <p class="muted" style="font-family: var(--font-mono); font-size: var(--text-xs); margin: 0;">Quantitative Asset Valuation · Solar Telemetry Reconciliation · Algorithmic Risk Models · Bank Audit Reporting · Typst Typesetting Engine</p>
+</div></div>
 </div>
 </div>
 </div>
-<div class="zoom-hint">
-<button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(1)">↑ Systems</button>
-<span>[ NAVIGATE: WHEEL / ARROWS TO FLY TO SECTOR 03 ]</span>
-<button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(3)">Sector 03: Scale ↓</button>
+<aside class="visual-stage">
+<span>Z / -1200px</span>
+<svg width="220" height="140" viewBox="0 0 200 120"><path d="M 10 60 Q 35 15, 60 60 T 110 60 T 160 60 T 195 60" fill="none" stroke="var(--accent-bright)" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="var(--accent-bright)"/><circle cx="110" cy="60" r="3" fill="var(--status-online)"/><circle cx="160" cy="60" r="3" fill="var(--accent-bright)"/><text x="12" y="100" fill="var(--text-muted)" font-size="6" font-family="monospace">FIB: [1, 2, 3, 5, 8, 13, 21, 34]</text><text x="12" y="112" fill="var(--accent-bright)" font-size="6" font-family="monospace">LOC.WIDTH: 12 (CODE SENSITIVITY)</text><line x1="10" y1="60" x2="195" y2="60" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,4"/></svg>
+<span>FSVM</span>
+<p class="details">Fibonacci-radix streaming state machine (FSVM). Structural calibration via adjacency width and bitstream sensing.</p>
+</aside>
+<div class="card-actions">
+<button class="read">Full details +</button>
+<button class="advance">SCALE ↓</button>
 </div>
 </section>
-<section class="sector-plane plane-hidden" id="sector3" data-sector="3" data-name="SCALE">
-<div class="sector-tag">
-<span>// SECTOR 03 : RENEWABLE ASSET OPERATIONS &amp; CAPITAL SCALE</span>
-<span class="mono">DEPTH: -1800px</span>
-</div>
+<section class="sector-plane" id="sector3" tabindex="-1" aria-label="SCALE">
+<div class="copy">
+<div class="sector-tag">03 / SCALE</div>
+<div class="content">
 <h2>Clean Energy &amp; Quantitative Asset Scale</h2>
-<p class="muted">High-stakes commercial asset steering, dynamic financial modeling, and bank-audited telemetry.</p>
-<article class="card">
+<p class="muted blurb">High-stakes commercial asset steering, dynamic financial modeling, and bank-audited telemetry.</p>
+<div class="cards-grid"><article class="card">
 <div class="card-header">
-<h3><a href="/work/clean-energy-asset-and-telemetry-platform/" style="color: inherit; text-decoration: none;">Clean Energy Asset &amp; Telemetry Platform</a></h3>
-<span class="badge">O3 ENERGY &amp; FRAUNHOFER ISE</span>
+<h3><a href="/work/clean-energy-asset-and-telemetry-platform/">Clean Energy Asset &amp; Telemetry Platform ↗</a></h3>
+<span class="badge details">O3 ENERGY &amp; FRAUNHOFER ISE</span>
 </div>
 <div class="card-role">Lead Operations @ O3 Energy · 2016 — 2020</div>
-<p style="margin-top: 0.5rem;">Led data architecture and commercial asset steering for a solar energy portfolio exceeding $100M+. Built dynamic quantitative valuation and yield models under bank audits, automated mobile field data capture, and structured counterparty risk hedging.</p>
-<div class="card-impact">
+<p class="summary">Led data architecture and commercial asset steering for a solar energy portfolio exceeding $100M+. Built dynamic quantitative valuation and yield models under bank audits, automated mobile field data capture, and structured counterparty risk hedging.</p>
+<div class="card-impact details">
 • Governed quantitative operations across $100M+ in capital assets<br>
 • Coordinated technical due diligence across M&amp;A transactions with institutional lenders and tax equity partners<br>
 • Automated laboratory instrumentation and numerical solar data processing in C++ and Python during graduate research at Fraunhofer ISE
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;">
-<div class="tag-list" style="margin-top: 0;">
+<div class="details">
+<div class="tag-list">
 <span class="badge">#Python</span>
 <span class="badge">#PostgreSQL</span>
 <span class="badge">#Time-Series Data</span>
@@ -243,17 +269,17 @@ document.documentElement.setAttribute('data-view', v);
 </article>
 <article class="card">
 <div class="card-header">
-<h3><a href="/work/deterministic-typst-resume-engine/" style="color: inherit; text-decoration: none;">Deterministic Typst Resume Engine</a></h3>
-<span class="badge">ANTIGRAVITY WORKFLOW</span>
+<h3><a href="/work/deterministic-typst-resume-engine/">Deterministic Typst Resume Engine ↗</a></h3>
+<span class="badge details">ANTIGRAVITY WORKFLOW</span>
 </div>
 <div class="card-role">Build Pipeline &amp; Typesetting · Active</div>
-<p style="margin-top: 0.5rem;">A local build pipeline compiling structured JSON into pixel-perfect A4 PDFs with Typst. Enforces geometric typographic ratios (φ = 1.61803) with sub-second compilation, replacing LaTeX and browser-based PDF toolchains.</p>
-<div class="card-impact">
+<p class="summary">A local build pipeline compiling structured JSON into pixel-perfect A4 PDFs with Typst. Enforces geometric typographic ratios (φ = 1.61803) with sub-second compilation, replacing LaTeX and browser-based PDF toolchains.</p>
+<div class="card-impact details">
 • One source of truth across the PDF resume, cover letters, and the web portfolio<br>
 • Hermetic compilation without runtime Node.js or browser headless overhead
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;">
-<div class="tag-list" style="margin-top: 0;">
+<div class="details">
+<div class="tag-list">
 <span class="badge">#Typst</span>
 <span class="badge">#JSON Schema</span>
 <span class="badge">#Bitstream Charter</span>
@@ -263,27 +289,32 @@ document.documentElement.setAttribute('data-view', v);
 <a href="https://github.com/shaoyanji" target="_blank" rel="noopener" class="btn btn-primary" style="padding: 0.4rem 0.85rem;">Inspect Workflow Pipeline (GitHub) &rarr;</a>
 </div>
 </div>
-</article>
-<div class="zoom-hint">
-<button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(2)">↑ Algorithms</button>
-<span>[ NAVIGATE: WHEEL / ARROWS TO FLY TO SECTOR 04 ]</span>
-<button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(4)">Sector 04: Foundation ↓</button>
+</article></div>
+</div>
+</div>
+<aside class="visual-stage">
+<span>Z / -1800px</span>
+<svg width="220" height="140" viewBox="0 0 200 120"><path d="M 20 95 Q 100 15, 180 95 Z" fill="var(--solar-fill)" stroke="var(--accent-bright)" stroke-width="2"/><line x1="20" y1="95" x2="180" y2="95" stroke="var(--border)" stroke-width="1.5"/><line x1="100" y1="15" x2="100" y2="95" stroke="var(--status-online)" stroke-width="1" stroke-dasharray="2,2"/><text x="75" y="12" fill="var(--status-online)" font-size="6" font-family="monospace">PEAK: 1,020 W/m²</text><text x="25" y="110" fill="var(--text-muted)" font-size="6" font-family="monospace">DIURNAL SOLAR ASSET VALUATION: $100M+</text></svg>
+<span>O3 Energy / Fraunhofer ISE</span>
+<p class="details">Quantitative asset steering for renewable energy portfolios exceeding $100M+. Solar yield modeling under bank audits.</p>
+</aside>
+<div class="card-actions">
+<button class="read">Full details +</button>
+<button class="advance">FOUNDATION ↓</button>
 </div>
 </section>
-<section class="sector-plane plane-hidden" id="sector4" data-sector="4" data-name="FOUNDATION">
-<div class="sector-tag">
-<span>// SECTOR 04 : ACADEMIC ROOTS &amp; DISPATCH</span>
-<span class="mono">DEPTH: -2400px</span>
-</div>
+<section class="sector-plane" id="sector4" tabindex="-1" aria-label="FOUNDATION">
+<div class="copy">
+<div class="sector-tag">04 / FOUNDATION</div>
+<div class="content">
 <h2>Education &amp; Research Roots</h2>
-<div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 1rem;">
-<div class="card">
+<div class="cards-grid"><div class="card">
 <div class="card-header">
 <h3 style="font-size: var(--text-base);">M.Sc. Renewable Energy Management</h3>
 <span class="card-period">2011 — 2014</span>
 </div>
 <p class="muted" style="font-family: var(--font-mono); font-size: var(--text-xs); margin-top: 0.25rem;">Albert-Ludwigs-Universität Freiburg (Grade: 1.8)</p>
-<a href="https://www.uni-freiburg.de" target="_blank" rel="noopener" class="btn" style="margin-top: 0.5rem; padding: 0.3rem 0.6rem;">University Portal &rarr;</a>
+<a href="https://www.uni-freiburg.de" target="_blank" rel="noopener" class="btn details">University Portal &rarr;</a>
 </div>
 <div class="card">
 <div class="card-header">
@@ -291,12 +322,11 @@ document.documentElement.setAttribute('data-view', v);
 <span class="card-period">2006 — 2010</span>
 </div>
 <p class="muted" style="font-family: var(--font-mono); font-size: var(--text-xs); margin-top: 0.25rem;">Colorado School of Mines (Minors: Economics &amp; Public Policy)</p>
-<a href="https://www.mines.edu" target="_blank" rel="noopener" class="btn" style="margin-top: 0.5rem; padding: 0.3rem 0.6rem;">School of Mines Portal &rarr;</a>
-</div>
-</div>
-<h2 style="margin-top: 1.5rem;">How I Build</h2>
-<div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 0.75rem;">
-<div class="card" style="padding: 0.75rem;">
+<a href="https://www.mines.edu" target="_blank" rel="noopener" class="btn details">School of Mines Portal &rarr;</a>
+</div></div>
+<div class="details">
+<h2>How I Build</h2>
+<div class="cards-grid"><div class="card" style="padding: 0.75rem;">
 <h4 style="font-size: var(--text-sm); margin-bottom: 0.25rem;">Reproducibility is non-negotiable</h4>
 <p style="font-size: var(--text-xs); color: var(--text-muted); margin: 0;">If an infrastructure state, document build, or service binary cannot be built deterministically from code, it doesn&#039;t truly exist. Declarative NixOS flakes and locked dependencies prevent an entire class of production failures.</p>
 </div>
@@ -307,437 +337,221 @@ document.documentElement.setAttribute('data-view', v);
 <div class="card" style="padding: 0.75rem;">
 <h4 style="font-size: var(--text-sm); margin-bottom: 0.25rem;">Keep the runtime lightweight</h4>
 <p style="font-size: var(--text-xs); color: var(--text-muted); margin: 0;">Low-latency systems come from sensible fundamentals: compiled Go services, clean data models, server-rendered layouts, and respecting network envelopes like the 14KB rule.</p>
+</div></div>
+<strong>Ready to build?</strong> Reach out for systems, backend, and infrastructure advisory.
 </div>
-</div>
-<div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-<div>
-<strong>Ready to build?</strong> <span class="muted">Reach out for systems, backend, and infrastructure advisory.</span>
-</div>
-<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+<div class="tag-list">
 <a href="mailto:matt@bountystash.com" class="btn btn-primary">matt@bountystash.com</a>
-<a href="https://github.com/shaoyanji" target="_blank" rel="noopener" class="btn">GitHub Profile</a>
-<button class="btn" onclick="window.spatialNav.jumpTo(0)">↑ Return to Console</button>
+<a href="https://github.com/shaoyanji" target="_blank" rel="noopener" class="btn">GitHub</a>
 </div>
+</div>
+</div>
+<aside class="visual-stage">
+<span>Z / -2400px</span>
+<svg width="150" height="140" viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" fill="none" stroke="var(--border)" stroke-width="1.5"/><path d="M 15 85 A 70 70 0 0 1 85 15 A 43.2 43.2 0 0 0 41.8 15 A 26.7 26.7 0 0 1 41.8 41.8" fill="none" stroke="var(--accent-bright)" stroke-width="2"/><text x="25" y="93" fill="var(--accent-bright)" font-size="6" font-family="monospace">φ = 1.61803 (TYPST)</text><text x="20" y="10" fill="var(--text-muted)" font-size="5" font-family="monospace">MINES · UNI FREIBURG</text></svg>
+<span>Mines / Freiburg</span>
+<p class="details">Academic roots at Colorado School of Mines and Albert-Ludwigs-Universität Freiburg. Golden Ratio and 14KB TCP discipline.</p>
+</aside>
+<div class="card-actions">
+<button class="read">Full details +</button>
+<button class="advance">CONSOLE ↑</button>
 </div>
 </section>
 </div>
 </div>
-<aside id="inspectorPane" aria-label="Visual Telemetry and Diagnostic Inspector">
-<div class="inspector-header">
-<div style="display: flex; align-items: center; gap: 0.4rem;">
-<span class="status-dot"></span>
-<span>DIAGNOSTIC / TELEMETRY</span>
-</div>
-<span id="inspectorSectorTag" style="color: var(--accent-bright);">[SEC.00]</span>
-</div>
-<div class="inspector-body">
-<div class="visual-stage" id="visualStageBox">
-<div class="scanline"></div>
-<div class="visual-stage-header">
-<span id="visualStageTitle">RADAR / GEOLOCATION MATRIX</span>
-<span id="visualStageCoords">48.14° N · 7.99° E</span>
-</div>
-<div id="visualCanvas" style="height: 160px; display: flex; align-items: center; justify-content: center; position: relative;">
-</div>
-</div>
-<div class="visual-stage" style="padding: 0.6rem;">
-<div class="visual-stage-header" style="margin-bottom: 0.35rem;">
-<span>SYSTEM VITALS MONITOR</span>
-<span style="color: var(--status-online);">● NOMINAL</span>
-</div>
-<div class="cyber-metric-row">
-<span class="muted">OPERATIONAL STATUS</span>
-<span style="color: var(--status-online);">ACTIVE / AVAILABLE</span>
-</div>
-<div class="cyber-metric-row">
-<span class="muted">TARGET LATENCY</span>
-<span>&lt; 50ms CONTEXT</span>
-</div>
-<div class="cyber-metric-row">
-<span class="muted">BUNDLE ENVELOPE</span>
-<span>13.80 KB / 14KB TCP [PASS]</span>
-</div>
-<div class="cyber-metric-row">
-<span class="muted">REPRODUCIBILITY</span>
-<span>NIXOS FLAKES (HERMETIC)</span>
-</div>
-<div class="cyber-metric-row" style="border-bottom: none;">
-<span class="muted">LOCATION / TIMEZONE</span>
-<span>CET / UTC+1 (REMOTE)</span>
-</div>
-</div>
-<div class="visual-stage" style="padding: 0.6rem; flex: 1;">
-<div class="visual-stage-header" style="margin-bottom: 0.35rem;">
-<span>SECTOR FOCUS SCHEMA</span>
-<span id="inspectorSubTag">WORKSPACE</span>
-</div>
-<p id="inspectorDescription" style="font-size: 0.74rem; color: var(--text-muted); line-height: 1.45; margin: 0;">Primary terminal station. Core identity, legal work status, and direct communication dispatch channels.</p>
-</div>
-</div>
-<div class="inspector-footer">
-<span id="liveClock">00:00:00 UTC</span>
-<span style="color: var(--accent-bright);">HTTP/3 READY</span>
-</div>
-</aside>
-</div>
+</main>
 <footer class="spatial-hud-bottom">
-<nav class="sector-nav-rail" aria-label="Spatial Sector Navigation">
-<span class="muted" style="margin-right: 0.35rem;">SECTORS:</span>
-<button class="nav-sector-btn active" data-target="0" onclick="window.spatialNav.jumpTo(0)">00 CONSOLE</button>
-<button class="nav-sector-btn" data-target="1" onclick="window.spatialNav.jumpTo(1)">01 SYSTEMS</button>
-<button class="nav-sector-btn" data-target="2" onclick="window.spatialNav.jumpTo(2)">02 ALGORITHMS</button>
-<button class="nav-sector-btn" data-target="3" onclick="window.spatialNav.jumpTo(3)">03 CAPITAL $100M+</button>
-<button class="nav-sector-btn" data-target="4" onclick="window.spatialNav.jumpTo(4)">04 FOUNDATION</button>
+<nav class="sector-nav-rail" aria-label="Sectors">
+<button id="prev" aria-label="Previous sector">↑</button>
+<button class="nav-sector-btn" aria-label="00 CONSOLE">00<span> CONSOLE</span></button>
+<button class="nav-sector-btn" aria-label="01 SYSTEMS">01<span> SYSTEMS</span></button>
+<button class="nav-sector-btn" aria-label="02 ALGORITHMS">02<span> ALGORITHMS</span></button>
+<button class="nav-sector-btn" aria-label="03 CAPITAL $100M+">03<span> SCALE</span></button>
+<button class="nav-sector-btn" aria-label="04 FOUNDATION">04<span> FOUNDATION</span></button>
+<button id="next" aria-label="Next sector">↓</button>
 </nav>
-<div style="display: flex; align-items: center; gap: 1rem; color: var(--text-muted);">
-<span>13.80 KB GZIP (14KB BUDGET)</span>
-<span>0 WEBGL BLOAT</span>
-<a href="https://www.bountystash.com">bountystash.com</a>
-</div>
 </footer>
 <script>
-(function(){
-var sectorNames = ["CONSOLE","SYSTEMS","ALGORITHMS","SCALE","FOUNDATION"];
-var sectorDepths = ["0000","0600","1200","1800","2400"];
-var currentSector = 0;
-var totalSectors = 5;
-var viewport = document.getElementById('spatialViewport');
-var world = document.getElementById('cameraWorld');
-var hudCoord = document.getElementById('hudCoordinates');
-var navBtns = document.querySelectorAll('.nav-sector-btn');
-var sectorEls = [];
-for (var i = 0; i < totalSectors; i++) {
-sectorEls.push(document.getElementById('sector' + i));
+(() => {
+const root = document.documentElement;
+const byId = id => document.getElementById(id);
+const viewport = byId('spatialViewport');
+const cards = Array.from(document.querySelectorAll('.sector-plane'));
+const buttons = document.querySelectorAll('.nav-sector-btn');
+const view = byId('viewToggleBtn');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let flat = root.dataset.view === 'flat';
+let current = 0;
+function save(key, value) {
+try { localStorage.setItem(key, value); } catch {}
 }
-// Visual Inspector Elements
-var visualCanvas = document.getElementById('visualCanvas');
-var visualTitle = document.getElementById('visualStageTitle');
-var visualCoords = document.getElementById('visualStageCoords');
-var inspectorTag = document.getElementById('inspectorSectorTag');
-var inspectorSubTag = document.getElementById('inspectorSubTag');
-var inspectorDesc = document.getElementById('inspectorDescription');
-// Visual Diagrams (Pure inline SVGs for 0-latency cyberpunk graphics)
-var visualGraphics = [
-// 0: Console (Radar / Constellation Grid)
-'<svg width="150" height="150" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--border)" stroke-width="1.5"/><circle cx="50" cy="50" r="30" fill="none" stroke="var(--border)" stroke-width="1"/><circle cx="50" cy="50" r="15" fill="none" stroke="var(--border)" stroke-dasharray="2,2"/><line x1="50" y1="5" x2="50" y2="95" stroke="var(--border)" stroke-width="1"/><line x1="5" y1="50" x2="95" y2="50" stroke="var(--border)" stroke-width="1"/><circle cx="50" cy="50" r="4" fill="var(--accent-bright)"/><circle class="radar-pulse" cx="50" cy="50" r="10" fill="none" stroke="var(--accent-bright)" stroke-width="1.5"/><text x="56" y="46" fill="var(--accent-bright)" font-size="6" font-family="monospace">GUTACH (DE)</text></svg>',
-// 1: Systems (Architecture & Fleet Mesh)
-'<svg width="220" height="140" viewBox="0 0 200 120"><rect x="10" y="45" width="45" height="26" fill="var(--badge-bg)" stroke="var(--border)" stroke-width="1.5"/><text x="18" y="61" fill="var(--text)" font-size="7" font-family="monospace">INTAKE</text><line x1="55" y1="58" x2="80" y2="58" stroke="var(--accent-bright)" stroke-width="1.5" stroke-dasharray="3,2"/><rect x="80" y="40" width="50" height="36" fill="var(--badge-bg)" stroke="var(--accent-bright)" stroke-width="1.5"/><text x="86" y="55" fill="var(--accent-bright)" font-size="6" font-family="monospace">EXACT HASH</text><text x="86" y="66" fill="var(--text-muted)" font-size="5" font-family="monospace">QUOTIENT</text><line x1="130" y1="58" x2="155" y2="58" stroke="var(--accent-bright)" stroke-width="1.5"/><rect x="155" y="45" width="40" height="26" fill="var(--badge-bg)" stroke="var(--border)" stroke-width="1.5"/><text x="160" y="61" fill="var(--status-online)" font-size="6" font-family="monospace">LEDGER</text><circle cx="100" cy="18" r="7" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="1"/><text x="92" y="11" fill="var(--text-muted)" font-size="5" font-family="monospace">frieren (NAS)</text><line x1="100" y1="25" x2="100" y2="40" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,2"/></svg>',
-// 2: Algorithms (Fibonacci State Machine Oscilloscope)
-'<svg width="220" height="140" viewBox="0 0 200 120"><path d="M 10 60 Q 35 15, 60 60 T 110 60 T 160 60 T 195 60" fill="none" stroke="var(--accent-bright)" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="var(--accent-bright)"/><circle cx="110" cy="60" r="3" fill="var(--status-online)"/><circle cx="160" cy="60" r="3" fill="var(--accent-bright)"/><text x="12" y="100" fill="var(--text-muted)" font-size="6" font-family="monospace">FIB: [1, 2, 3, 5, 8, 13, 21, 34]</text><text x="12" y="112" fill="var(--accent-bright)" font-size="6" font-family="monospace">LOC.WIDTH: 12 (CODE SENSITIVITY)</text><line x1="10" y1="60" x2="195" y2="60" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,4"/></svg>',
-// 3: Capital Scale (Solar Diurnal Yield & $100M+ Valuation)
-'<svg width="220" height="140" viewBox="0 0 200 120"><path d="M 20 95 Q 100 15, 180 95 Z" fill="var(--solar-fill)" stroke="var(--accent-bright)" stroke-width="2"/><line x1="20" y1="95" x2="180" y2="95" stroke="var(--border)" stroke-width="1.5"/><line x1="100" y1="15" x2="100" y2="95" stroke="var(--status-online)" stroke-width="1" stroke-dasharray="2,2"/><text x="75" y="12" fill="var(--status-online)" font-size="6" font-family="monospace">PEAK: 1,020 W/m²</text><text x="25" y="110" fill="var(--text-muted)" font-size="6" font-family="monospace">DIURNAL SOLAR ASSET VALUATION: $100M+</text></svg>',
-// 4: Foundation (Golden Ratio Spiral & Twin Shields)
-'<svg width="150" height="140" viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" fill="none" stroke="var(--border)" stroke-width="1.5"/><path d="M 15 85 A 70 70 0 0 1 85 15 A 43.2 43.2 0 0 0 41.8 15 A 26.7 26.7 0 0 1 41.8 41.8" fill="none" stroke="var(--accent-bright)" stroke-width="2"/><text x="25" y="93" fill="var(--accent-bright)" font-size="6" font-family="monospace">φ = 1.61803 (TYPST)</text><text x="20" y="10" fill="var(--text-muted)" font-size="5" font-family="monospace">MINES · UNI FREIBURG</text></svg>'
-];
-var sectorDescriptions = ["Primary terminal station. Core identity, legal work status, and direct communication dispatch channels.","Deterministic Go backend and declarative multi-host NixOS fleet. Append-only event ledgers and hermetic CI.","Fibonacci-radix streaming state machine (FSVM). Structural calibration via adjacency width and bitstream sensing.","Quantitative asset steering for renewable energy portfolios exceeding $100M+. Solar yield modeling under bank audits.","Academic roots at Colorado School of Mines and Albert-Ludwigs-Universität Freiburg. Golden Ratio and 14KB TCP discipline."];
-function updateInspector(idx) {
-if (!visualCanvas) return;
-visualCanvas.innerHTML = visualGraphics[idx] || '';
-inspectorTag.textContent = '[SEC.0' + idx + ']';
-visualTitle.textContent = sectorNames[idx] + ' TELEMETRY SCHEMA';
-visualCoords.textContent = 'DEPTH: -' + sectorDepths[idx] + 'px';
-inspectorSubTag.textContent = sectorNames[idx];
-inspectorDesc.textContent = sectorDescriptions[idx] || '';
+function toggle(id, key, apply) {
+const button = byId(id);
+let enabled = false;
+try { enabled = localStorage.getItem(key) === 'on'; } catch {}
+function render() {
+button.setAttribute('aria-pressed', enabled);
+apply(enabled);
 }
-function setActiveSector(idx) {
-if (idx < 0) idx = 0;
-if (idx >= totalSectors) idx = totalSectors - 1;
-currentSector = idx;
-navBtns.forEach(function(btn, bIdx) {
-if (bIdx === idx) btn.classList.add('active');
-else btn.classList.remove('active');
+button.onclick = () => {
+enabled = !enabled;
+save(key, enabled ? 'on' : 'off');
+render();
+};
+render();
+}
+let audio;
+let sound;
+function tone() {
+if (!sound || !window.AudioContext) return;
+audio ||= new AudioContext();
+if (audio.state === 'suspended') audio.resume();
+const osc = audio.createOscillator();
+const gain = audio.createGain();
+osc.frequency.value = 540 + current * 80;
+gain.gain.value = .03;
+gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .04);
+osc.connect(gain).connect(audio.destination);
+osc.start();
+osc.stop(audio.currentTime + .04);
+}
+toggle('sfxToggleBtn', 'sfxAudio', on => { sound = on; });
+toggle('crtToggleBtn', 'crtFilter', on => document.body.classList.toggle('crt-enabled', on));
+const theme = byId('themeToggleBtn');
+theme.textContent = root.dataset.theme.toUpperCase();
+theme.onclick = () => {
+root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+theme.textContent = root.dataset.theme.toUpperCase();
+save('theme', root.dataset.theme);
+};
+function tick() {
+byId('liveClock').textContent = new Date().toISOString().slice(11, 19) + ' UTC';
+}
+tick();
+setInterval(tick, 1000);
+// Fit summaries to the available space, including translated or enlarged text.
+function fit() {
+const levels = ['compact', 'small', 'minimal'];
+cards.forEach(card => card.classList.remove(...levels));
+if (flat) return;
+for (const level of levels) {
+const crowded = cards.filter(card => {
+const copy = card.querySelector('.copy');
+return copy.scrollHeight > copy.clientHeight;
 });
-var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-if (isFlat) {
-hudCoord.textContent = '[ FLAT DOC // SECTOR: 0' + idx + ' ' + sectorNames[idx] + ' ]';
-} else {
-hudCoord.textContent = '[ DEPTH: Z -' + sectorDepths[idx] + ' // SECTOR: 0' + idx + ' ' + sectorNames[idx] + ' ]';
+if (!crowded.length) break;
+crowded.forEach(card => card.classList.add(level));
 }
-updateInspector(idx);
 }
-function updatePlanes() {
-var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-if (isFlat) return;
-sectorEls.forEach(function(el, idx) {
-if (!el) return;
-el.classList.remove('plane-active', 'plane-depth-1', 'plane-depth-2', 'plane-hidden');
-if (idx === currentSector) {
-el.classList.add('plane-active');
-} else if (idx === currentSector + 1) {
-el.classList.add('plane-depth-1');
-} else if (idx === currentSector + 2) {
-el.classList.add('plane-depth-2');
-} else {
-el.classList.add('plane-hidden');
-}
+function select(index) {
+current = index;
+cards.forEach((card, i) => {
+const offset = i - index;
+card.inert = !flat && offset !== 0;
+card.dataset.layer = flat ? 0 : offset < 0 ? 'past' : offset;
+if (offset === 0) buttons[i].setAttribute('aria-current', 'step');
+else buttons[i].removeAttribute('aria-current');
 });
-setActiveSector(currentSector);
+byId('prev').disabled = current === 0;
+byId('next').disabled = current === cards.length - 1;
 }
-function jumpTo(idx) {
-if (idx < 0) idx = 0;
-if (idx >= totalSectors) idx = totalSectors - 1;
-if (typeof playTone === 'function') playTone(540 + idx * 80, 0.035);
-var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-if (isFlat) {
-setActiveSector(idx);
-if (sectorEls[idx]) {
-sectorEls[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+function jumpTo(index) {
+if (!cards[index] || (index === current && !flat)) return;
+const focused = cards[current].contains(document.activeElement);
+select(index);
+if (flat) {
+cards[index].scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' });
 }
-} else {
-currentSector = idx;
-updatePlanes();
+if (focused) cards[index].focus({ preventScroll: true });
+tone();
 }
+window.spatialNav = { jumpTo };
+function renderMode() {
+root.dataset.view = flat ? 'flat' : '3d';
+const german = root.lang === 'de';
+view.textContent = flat ? (german ? '3D KARTEN' : '3D CARDS') : (german ? 'DOKUMENT' : 'FLAT DOC');
+select(current);
+fit();
+if (flat) cards[current].scrollIntoView();
+else viewport.scrollTop = 0;
 }
-window.spatialNav = { jumpTo: jumpTo };
-// Mouse-Wheel Z-Axis Zoom (3D Mode only; completely transparent in flat mode)
-var wheelDebounce = null;
-window.addEventListener('wheel', function(e){
-var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-if (isFlat) return; // In flat mode, native browser window scroll operates unrestricted!
-// If cursor is inside active plane and plane can scroll internally, prioritize that
-var activeEl = sectorEls[currentSector];
-if (activeEl && activeEl.contains(e.target)) {
-var atBottom = activeEl.scrollHeight - activeEl.scrollTop <= activeEl.clientHeight + 2;
-var atTop = activeEl.scrollTop <= 2;
-if (e.deltaY > 0 && !atBottom) return;
-if (e.deltaY < 0 && !atTop) return;
+view.onclick = () => {
+flat = !flat;
+renderMode();
+save('viewMode', root.dataset.view);
+};
+cards.forEach((card, i) => {
+buttons[i].onclick = () => jumpTo(i);
+card.querySelector('.advance').onclick = () => jumpTo((i + 1) % cards.length);
+card.querySelector('.read').onclick = () => {
+flat = true;
+renderMode();
+card.focus({ preventScroll: true });
+};
+});
+byId('prev').onclick = () => jumpTo(current - 1);
+byId('next').onclick = () => jumpTo(current + 1);
+function syncScroll() {
+if (!flat) return;
+const line = viewport.getBoundingClientRect().top + viewport.clientHeight * .3;
+const bottom = viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 2;
+const index = bottom ? cards.length - 1 : cards.findLastIndex(card => card.getBoundingClientRect().top <= line);
+if (index !== current) select(Math.max(index, 0));
 }
-e.preventDefault();
-if (wheelDebounce) return;
-wheelDebounce = setTimeout(function(){ wheelDebounce = null; }, 300);
-if (e.deltaY > 15) {
-jumpTo(currentSector + 1);
-} else if (e.deltaY < -15) {
-jumpTo(currentSector - 1);
+viewport.addEventListener('scroll', syncScroll);
+new ResizeObserver(() => {
+fit();
+syncScroll();
+}).observe(byId('cameraWorld'));
+// Accumulate fine trackpad deltas, then ignore inertia until the gesture ends.
+let distance = 0;
+let lastWheel = 0;
+let stepped = false;
+window.addEventListener('wheel', event => {
+if (flat || event.ctrlKey || event.metaKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+event.preventDefault();
+const delta = event.deltaY * (event.deltaMode ? 32 : 1);
+if (event.timeStamp - lastWheel > 150 || distance * delta < 0) {
+stepped = false;
+distance = 0;
+}
+lastWheel = event.timeStamp;
+distance += delta;
+if (!stepped && Math.abs(distance) >= 24) {
+stepped = true;
+jumpTo(current + Math.sign(delta));
 }
 }, { passive: false });
-// Keyboard Controls
-window.addEventListener('keydown', function(e){
-var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-if (e.key === 'ArrowDown' || e.key === 's') {
-if (!isFlat) { e.preventDefault(); jumpTo(currentSector + 1); }
-else if (viewport && (e.target === document.body || e.target === document.documentElement)) {
-viewport.scrollBy({ top: 120, behavior: 'smooth' });
-}
-} else if (e.key === 'ArrowUp' || e.key === 'w') {
-if (!isFlat) { e.preventDefault(); jumpTo(currentSector - 1); }
-else if (viewport && (e.target === document.body || e.target === document.documentElement)) {
-viewport.scrollBy({ top: -120, behavior: 'smooth' });
-}
-} else if (e.key === 'PageDown' || e.key === ' ') {
-if (!isFlat) { e.preventDefault(); jumpTo(currentSector + 1); }
-else if (viewport && (e.target === document.body || e.target === document.documentElement)) {
-e.preventDefault();
-viewport.scrollBy({ top: viewport.clientHeight * 0.8, behavior: 'smooth' });
-}
-} else if (e.key === 'PageUp') {
-if (!isFlat) { e.preventDefault(); jumpTo(currentSector - 1); }
-else if (viewport && (e.target === document.body || e.target === document.documentElement)) {
-e.preventDefault();
-viewport.scrollBy({ top: -viewport.clientHeight * 0.8, behavior: 'smooth' });
-}
-} else if (e.key >= '0' && e.key <= '4') {
-jumpTo(parseInt(e.key, 10));
-}
-});
-// Subtle Cursor Holographic Parallax (FROZEN OVER INTERACTIVE TARGETS TO PROTECT CLICKS)
-var lastTiltTime = 0;
-window.addEventListener('mousemove', function(e){
-var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-if (isFlat) return;
-if (e.target && e.target.closest && e.target.closest('a, button, .btn, nav, #inspectorPane')) {
-world.style.transform = 'none';
-return;
-}
-var now = performance.now();
-if (now - lastTiltTime < 45) return;
-lastTiltTime = now;
-var cx = window.innerWidth / 2;
-var cy = window.innerHeight / 2;
-var tiltX = ((e.clientY - cy) / cy) * -1.8;
-var tiltY = ((e.clientX - cx) / cx) * 2.0;
-world.style.transform = 'rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg)';
-});
-// In Flat Mode: High-Precision ScrollSpy to sync HUD and dynamic Right Inspector Pane
-function checkActiveSectorOnScroll() {
-var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-if (!isFlat) return;
-// Check if left pane is scrolled to the bottom
-if (viewport && (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 35)) {
-if (currentSector !== totalSectors - 1) {
-setActiveSector(totalSectors - 1);
-}
-return;
-}
-// Viewport trigger threshold line relative to the viewport pane
-var vpRect = viewport ? viewport.getBoundingClientRect() : { top: 48, height: window.innerHeight - 92 };
-var triggerY = vpRect.top + Math.min(vpRect.height * 0.35, 240);
-var chosenIdx = -1;
-for (var i = 0; i < totalSectors; i++) {
-var el = sectorEls[i];
-if (!el) continue;
-var rect = el.getBoundingClientRect();
-if (rect.top <= triggerY && rect.bottom > triggerY) {
-chosenIdx = i;
-break;
-}
-}
-if (chosenIdx === -1) {
-var minDistance = Infinity;
-for (var j = 0; j < totalSectors; j++) {
-var sEl = sectorEls[j];
-if (!sEl) continue;
-var r = sEl.getBoundingClientRect();
-var dist = Math.abs(r.top - triggerY);
-if (dist < minDistance) {
-minDistance = dist;
-chosenIdx = j;
-}
-}
-}
-if (chosenIdx !== -1 && chosenIdx !== currentSector) {
-setActiveSector(chosenIdx);
-}
-}
-if (viewport) {
-viewport.addEventListener('scroll', checkActiveSectorOnScroll, { passive: true });
-}
-window.addEventListener('scroll', checkActiveSectorOnScroll, { passive: true });
-// Toggle 3D Spatial vs Flat Mode
-var viewBtn = document.getElementById('viewToggleBtn');
-var viewLbl = document.getElementById('viewLabel');
-viewBtn.addEventListener('click', function(){
-var cur = document.documentElement.getAttribute('data-view') || '3d';
-var next = cur === '3d' ? 'flat' : '3d';
-document.documentElement.setAttribute('data-view', next);
-viewLbl.textContent = next === '3d' ? '3D HUD' : 'FLAT DOC';
-try { localStorage.setItem('viewMode', next); } catch(e){}
-if (next === 'flat') {
-// Reset all plane restrictions so all sectors are visible in natural document flow
-sectorEls.forEach(function(el){
-if (el) {
-el.classList.remove('plane-depth-1', 'plane-depth-2', 'plane-hidden');
-el.classList.add('plane-active');
-}
-});
-world.style.transform = 'none';
-setActiveSector(currentSector);
-setTimeout(function(){
-if (sectorEls[currentSector]) {
-sectorEls[currentSector].scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-}, 60);
-} else {
-if (viewport) viewport.scrollTop = 0;
-updatePlanes();
-}
-});
-// Theme Toggle
-var themeBtn = document.getElementById('themeToggleBtn');
-var themeLbl = document.getElementById('themeLabel');
-themeBtn.addEventListener('click', function(){
-var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-var next = cur === 'dark' ? 'light' : 'dark';
-document.documentElement.setAttribute('data-theme', next);
-themeLbl.textContent = next.toUpperCase();
-try { localStorage.setItem('theme', next); } catch(e){}
-});
-// Live UTC/CET Clock
-function updateClock() {
-var clockEl = document.getElementById('liveClock');
-if (!clockEl) return;
-var d = new Date();
-clockEl.textContent = d.toISOString().substring(11, 19) + ' UTC';
-}
-setInterval(updateClock, 1000);
-updateClock();
-// CRT Scanline Toggle
-var crtBtn = document.getElementById('crtToggleBtn');
-var crtLbl = document.getElementById('crtLabel');
-function setCrt(enable) {
-if (enable) {
-document.body.classList.add('crt-enabled');
-if (crtLbl) crtLbl.textContent = 'ON';
-} else {
-document.body.classList.remove('crt-enabled');
-if (crtLbl) crtLbl.textContent = 'OFF';
-}
-try { localStorage.setItem('crtFilter', enable ? 'on' : 'off'); } catch(e){}
-}
-var savedCrt = 'on';
-try { savedCrt = localStorage.getItem('crtFilter') || 'on'; } catch(e){}
-setCrt(savedCrt === 'on');
-if (crtBtn) {
-crtBtn.addEventListener('click', function(){
-var isEnabled = document.body.classList.contains('crt-enabled');
-setCrt(!isEnabled);
-});
-}
-// Web Audio SFX Synthesizer
-var sfxBtn = document.getElementById('sfxToggleBtn');
-var sfxLbl = document.getElementById('sfxLabel');
-var audioCtx = null;
-var audioEnabled = false;
-try { audioEnabled = localStorage.getItem('sfxAudio') === 'on'; } catch(e){}
-if (sfxLbl) sfxLbl.textContent = audioEnabled ? 'ON' : 'MUTE';
-function playTone(freq, dur) {
-if (!audioEnabled) return;
-try {
-if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-if (audioCtx.state === 'suspended') audioCtx.resume();
-var osc = audioCtx.createOscillator();
-var gain = audioCtx.createGain();
-osc.type = 'sine';
-osc.frequency.setValueAtTime(freq || 700, audioCtx.currentTime);
-gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.035));
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start();
-osc.stop(audioCtx.currentTime + (dur || 0.035));
-} catch(e){}
-}
-if (sfxBtn) {
-sfxBtn.addEventListener('click', function(){
-audioEnabled = !audioEnabled;
-if (sfxLbl) sfxLbl.textContent = audioEnabled ? 'ON' : 'MUTE';
-try { localStorage.setItem('sfxAudio', audioEnabled ? 'on' : 'off'); } catch(e){}
-if (audioEnabled) playTone(880, 0.04);
-});
-}
-// Mobile Touch Gesture Support
-var touchStartY = 0;
-if (viewport) {
-viewport.addEventListener('touchstart', function(e) {
-if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY;
+let start;
+viewport.addEventListener('touchstart', event => {
+start = event.touches.length === 1 ? event.touches[0] : null;
 }, { passive: true });
-viewport.addEventListener('touchend', function(e) {
-var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-if (isFlat) return;
-if (e.changedTouches && e.changedTouches[0]) {
-var diffY = touchStartY - e.changedTouches[0].clientY;
-if (diffY > 45) {
-jumpTo(currentSector + 1);
-} else if (diffY < -45) {
-jumpTo(currentSector - 1);
+viewport.addEventListener('touchend', event => {
+if (flat || !start || window.visualViewport?.scale > 1) return;
+const end = event.changedTouches[0];
+const dy = start.clientY - end.clientY;
+if (Math.abs(dy) > Math.max(40, Math.abs(start.clientX - end.clientX))) {
+jumpTo(current + Math.sign(dy));
 }
-}
-}, { passive: true });
-}
-// Initial Setup
-var initView = document.documentElement.getAttribute('data-view') || '3d';
-viewLbl.textContent = initView === '3d' ? '3D HUD' : 'FLAT DOC';
-if (initView === 'flat') {
-sectorEls.forEach(function(el){
-if (el) {
-el.classList.remove('plane-depth-1', 'plane-depth-2', 'plane-hidden');
-el.classList.add('plane-active');
+start = null;
+});
+window.addEventListener('keydown', event => {
+if (event.altKey || event.ctrlKey || event.metaKey) return;
+const key = event.key;
+if (key === ' ' && event.target.closest('button,a')) return;
+if (/^[0-4]$/.test(key)) return jumpTo(Number(key));
+const down = ['ArrowDown', 'PageDown', 's', ' '].includes(key);
+if (!down && !['ArrowUp', 'PageUp', 'w'].includes(key)) return;
+event.preventDefault();
+const direction = down && !(key === ' ' && event.shiftKey) ? 1 : -1;
+if (flat) {
+const page = key.startsWith('Page') || key === ' ';
+viewport.scrollBy(0, direction * (page ? viewport.clientHeight * .8 : 100));
+} else if (!event.repeat) {
+jumpTo(current + direction);
 }
 });
-setActiveSector(0);
-} else {
-updatePlanes();
-}
+renderMode();
 })();
 </script>
 </body>

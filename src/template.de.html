@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="dark" data-view="3d">
+<html lang="de" data-theme="dark" data-view="flat">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,662 +26,195 @@
         document.documentElement.setAttribute('data-theme', t);
         var v = localStorage.getItem('viewMode') || '3d';
         document.documentElement.setAttribute('data-view', v);
-      } catch(e){}
+      } catch(e){ document.documentElement.dataset.view = "3d"; }
     })();
   </script>
   <style>
 {{INLINE_CSS}}
   </style>
 </head>
-<body>
-
-  <!-- PERSISTENT TOP HUD -->
+<body class="console">
   <header class="spatial-hud-top">
-    <div style="display: flex; align-items: center; gap: 0.75rem;">
-      <span class="status-dot"></span>
-      <strong>MATT JI</strong>
-      <span class="muted">// {{LOCATION}}</span>
-    </div>
-
-    <div id="hudCoordinates" style="color: var(--accent-bright); font-weight: 700;">
-      [ TIEFE: Z 0000 // SEKTOR: 00 KONSOLE ]
-    </div>
-
-    <div style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-      <span class="hud-control-btn" style="cursor: default;">[ <a href="/" style="color: var(--text-muted); text-decoration: none;">EN</a> | <span style="color: var(--accent-bright);">DE</span> ]</span>
-      <button id="crtToggleBtn" class="hud-control-btn" aria-label="CRT-Scanline-Filter umschalten">[ CRT: <span id="crtLabel">ON</span> ]</button>
-      <button id="sfxToggleBtn" class="hud-control-btn" aria-label="Soundeffekte umschalten">[ SFX: <span id="sfxLabel">MUTE</span> ]</button>
-      <button id="viewToggleBtn" class="hud-control-btn" aria-label="3D- oder Dokumentenansicht umschalten">[ ANSICHT: <span id="viewLabel">3D HUD</span> ]</button>
-      <button id="themeToggleBtn" class="hud-control-btn" aria-label="Dunkles oder helles Farbschema">[ <span id="themeLabel">DARK</span> ]</button>
+    <a class="brand" href="/de/"><b>//</b> bountystash</a>
+    <span id="liveClock"></span>
+    <div class="controls">
+      <a class="hud-control-btn" href="/">EN</a>
+      <button id="crtToggleBtn" class="hud-control-btn" aria-label="CRT-Scanline-Filter umschalten" title="CRT-Scanline-Filter umschalten">CRT</button>
+      <button id="sfxToggleBtn" class="hud-control-btn" aria-label="Soundeffekte umschalten" title="Soundeffekte umschalten">SFX</button>
+      <button id="viewToggleBtn" class="hud-control-btn" aria-label="3D- oder Dokumentenansicht umschalten" title="3D- oder Dokumentenansicht umschalten">3D</button>
+      <button id="themeToggleBtn" class="hud-control-btn" aria-label="Dunkles oder helles Farbschema" title="Dunkles oder helles Farbschema">DARK</button>
     </div>
   </header>
 
-  <!-- WORKSPACE CONTAINER -->
-  <div id="workspaceContainer">
-
-    <!-- 3D SPATIAL VIEWPORT -->
+  <main id="workspaceContainer">
     <div id="spatialViewport">
       <div id="cameraWorld">
 
-        <!-- =================================================================
-             SEKTOR 0: KONSOLE (Z: 0px)
-             ================================================================= -->
-        <section class="sector-plane plane-active" id="sector0" data-sector="0" data-name="{{S0_NAME}}">
-          <div class="sector-tag">
-            <span>{{S0_TAG}}</span>
-            <span class="mono">TIEFE: {{S0_DEPTH}}</span>
-          </div>
-
-          <h1 style="margin: 0.5rem 0;">{{PROFILE_NAME}}</h1>
-          <p class="lead"><strong>{{PROFILE_TITLE}}</strong></p>
-          <p class="muted" style="margin-bottom: 0.75rem;">{{PROFILE_SUBTITLE}}</p>
-          <p>{{PROFILE_BIO}}</p>
-
-          <!-- HORIZONTAL TELEMETRY STRIP -->
-          <div class="telemetry-strip">
-            {{METRICS}}
-          </div>
-
-          <!-- RECRUITER FAST-PATH -->
-          <div style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 1.25rem;">
-            • {{UI_FAST_STATUS}}: <strong>{{CITIZENSHIP}}</strong> · <strong>{{RESIDENCY}}</strong><br>
-            • {{UI_FAST_LANGUAGES}}: <strong>{{LANGUAGES}}</strong><br>
-            • {{UI_FAST_AVAILABILITY}}: <strong>{{AVAILABILITY}}</strong>
-          </div>
-
-          <div class="tag-list" style="margin-bottom: 1rem;">
-            <a href="mailto:{{EMAIL}}" class="btn btn-primary">{{UI_EMAIL_BUTTON}}</a>
-            <a href="/de/kontakt/" class="btn">{{UI_CONTACT_BUTTON}}</a>
-            <a href="{{GITHUB_URL}}" target="_blank" rel="noopener" class="btn">{{UI_GITHUB_BUTTON}}</a>
-            <a href="{{LINKEDIN_URL}}" target="_blank" rel="noopener" class="btn">LinkedIn</a>
-            <button class="btn" onclick="window.spatialNav.jumpTo(1)">{{UI_ENTER_BUTTON}}</button>
-          </div>
-
-          <div class="zoom-hint">
-            <span>{{UI_HERO_HINT}}</span>
-            <button class="btn" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;" onclick="window.spatialNav.jumpTo(1)">{{UI_ZOOM_BUTTON}}</button>
-          </div>
-        </section>
-
-        <!-- =================================================================
-             SEKTOR 1: KERN-SYSTEME
-             ================================================================= -->
-        <section class="sector-plane plane-depth-1" id="sector1" data-sector="1" data-name="{{S1_NAME}}">
-          <div class="sector-tag">
-            <span>{{S1_TAG}}</span>
-            <span class="mono">TIEFE: {{S1_DEPTH}}</span>
-          </div>
-
-          <h2>{{S1_TITLE}}</h2>
-          <p class="muted">{{S1_BLURB}}</p>
-          <p class="mono" style="margin-top: 0.5rem;"><a href="/work/" style="text-decoration: none;">{{UI_WORK_LINK}}</a></p>
-
-          <div class="cards-grid" style="margin-top: 1rem;">
-            {{SECTOR1}}
-          </div>
-
-          <div class="zoom-hint">
-            <button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(0)">{{S1_PREV}}</button>
-            <span>{{S1_HINT}}</span>
-            <button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(2)">{{S1_NEXT}}</button>
-          </div>
-        </section>
-
-        <!-- =================================================================
-             SEKTOR 2: ALGORITHMEN
-             ================================================================= -->
-        <section class="sector-plane plane-depth-2" id="sector2" data-sector="2" data-name="{{S2_NAME}}">
-          <div class="sector-tag">
-            <span>{{S2_TAG}}</span>
-            <span class="mono">TIEFE: {{S2_DEPTH}}</span>
-          </div>
-
-          <h2>{{S2_TITLE}}</h2>
-          <p class="muted">{{S2_BLURB}}</p>
-
-          {{SECTOR2}}
-
-          <!-- SKILLS MATRIX -->
-          <div style="margin-top: 1.25rem;">
-            <h3>{{S2_ARSENAL}}</h3>
-            <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 0.5rem;">
-              {{SKILLS}}
+        <section class="sector-plane" id="sector0" tabindex="-1" aria-label="{{S0_NAME}}">
+          <div class="copy">
+            <div class="sector-tag">
+              <span>00 / {{S0_NAME}}</span>
+              <span class="availability"><i class="status-dot"></i>{{STATUS}}</span>
+            </div>
+            <div class="content">
+              <h1>{{PROFILE_NAME}}</h1>
+              <p class="lead">{{PROFILE_TITLE}}</p>
+              <p class="subtitle">{{PROFILE_SUBTITLE}}</p>
+              <p class="summary">{{PROFILE_BIO}}</p>
+              <div class="details mono">
+                <div class="telemetry-strip">{{METRICS}}</div>
+                {{UI_FAST_STATUS}} · {{CITIZENSHIP}} · {{RESIDENCY}}<br>
+                {{UI_FAST_LANGUAGES}} · {{LANGUAGES}}<br>
+                {{UI_FAST_AVAILABILITY}} · {{AVAILABILITY}}
+              </div>
+              <div class="tag-list">
+                <a href="/de/kontakt/" class="btn btn-primary">{{UI_CONTACT_BUTTON}} ↗</a>
+                <a href="mailto:{{EMAIL}}" class="btn">{{UI_EMAIL_BUTTON}}</a>
+                <a href="{{GITHUB_URL}}" target="_blank" rel="noopener" class="btn">GitHub</a>
+                <a href="{{LINKEDIN_URL}}" target="_blank" rel="noopener" class="btn">LinkedIn</a>
+              </div>
             </div>
           </div>
-
-          <div class="zoom-hint">
-            <button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(1)">{{S2_PREV}}</button>
-            <span>{{S2_HINT}}</span>
-            <button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(3)">{{S2_NEXT}}</button>
+          <aside class="visual-stage">
+            <span>Z / {{S0_DEPTH}}</span>
+            <svg viewBox="0 0 240 240" fill="none" stroke="currentColor">
+              <circle cx="120" cy="120" r="112" stroke-dasharray="1 5.28" stroke-width="5"/>
+              <circle cx="120" cy="120" r="104"/>
+              <circle cx="120" cy="120" r="76" opacity=".5"/>
+              <circle cx="120" cy="120" r="46" opacity=".5"/>
+              <path d="M0 120H240M120 0V240M47 47L193 193M47 193L193 47" opacity=".45" stroke-dasharray="3"/>
+              <g class="sweep">
+                <path d="M120 120L120 16A104 104 0 0 1 210 68Z" fill="currentColor" stroke="none" opacity=".14"/>
+                <path d="M120 120L210 68"/>
+              </g>
+              <g fill="currentColor">
+                <circle cx="120" cy="120" r="4"/>
+                <circle cx="84" cy="65" r="2"/>
+                <circle cx="148" cy="158" r="2"/>
+                <circle cx="187" cy="80" r="3"/>
+              </g>
+              <circle cx="187" cy="80" r="9"/>
+            </svg>
+            <span>{{LOCATION}}</span>
+            <p class="details">{{S0_INSPECTOR}}</p>
+          </aside>
+          <div class="card-actions">
+            <button class="read">Alle Details +</button>
+            <span class="zoom-hint">Scrollen zum Zoomen</span>
+            <button class="advance">{{S1_NAME}} ↓</button>
           </div>
         </section>
 
-        <!-- =================================================================
-             SEKTOR 3: ERNEUERBARE ASSETS
-             ================================================================= -->
-        <section class="sector-plane plane-hidden" id="sector3" data-sector="3" data-name="{{S3_NAME}}">
-          <div class="sector-tag">
-            <span>{{S3_TAG}}</span>
-            <span class="mono">TIEFE: {{S3_DEPTH}}</span>
-          </div>
-
-          <h2>{{S3_TITLE}}</h2>
-          <p class="muted">{{S3_BLURB}}</p>
-
-          {{SECTOR3}}
-
-          <div class="zoom-hint">
-            <button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(2)">{{S3_PREV}}</button>
-            <span>{{S3_HINT}}</span>
-            <button class="btn" style="padding: 0.25rem 0.6rem;" onclick="window.spatialNav.jumpTo(4)">{{S3_NEXT}}</button>
-          </div>
-        </section>
-
-        <!-- =================================================================
-             SEKTOR 4: AKADEMISCHE WURZELN
-             ================================================================= -->
-        <section class="sector-plane plane-hidden" id="sector4" data-sector="4" data-name="{{S4_NAME}}">
-          <div class="sector-tag">
-            <span>{{S4_TAG}}</span>
-            <span class="mono">TIEFE: {{S4_DEPTH}}</span>
-          </div>
-
-          <h2>{{S4_TITLE}}</h2>
-          <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 1rem;">
-            {{EDUCATION}}
-          </div>
-
-          <!-- PRINCIPLES -->
-          <h2 style="margin-top: 1.5rem;">{{S4_HOW}}</h2>
-          <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 0.75rem;">
-            {{PRINCIPLES}}
-          </div>
-
-          <!-- DISPATCH FOOTER -->
-          <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-            <div>
-              <strong>{{UI_READY}}</strong> <span class="muted">{{UI_DISPATCH}}</span>
-            </div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <a href="mailto:{{EMAIL}}" class="btn btn-primary">{{EMAIL}}</a>
-              <a href="{{GITHUB_URL}}" target="_blank" rel="noopener" class="btn">{{UI_GITHUB_BUTTON}}</a>
-              <button class="btn" onclick="window.spatialNav.jumpTo(0)">{{UI_RETURN_BUTTON}}</button>
+        <section class="sector-plane" id="sector1" tabindex="-1" aria-label="{{S1_NAME}}">
+          <div class="copy">
+            <div class="sector-tag">01 / {{S1_NAME}}</div>
+            <div class="content">
+              <h2>{{S1_TITLE}}</h2>
+              <p class="muted blurb">{{S1_BLURB}}</p>
+              <div class="cards-grid">{{SECTOR1}}</div>
+              <a class="mono work-link" href="/de/work/">{{UI_WORK_LINK}}</a>
             </div>
           </div>
+          <aside class="visual-stage">
+            <span>Z / {{S1_DEPTH}}</span>
+            <svg width="220" height="140" viewBox="0 0 200 120"><rect x="10" y="45" width="45" height="26" fill="var(--badge-bg)" stroke="var(--border)" stroke-width="1.5"/><text x="18" y="61" fill="var(--text)" font-size="7" font-family="monospace">EINGANG</text><line x1="55" y1="58" x2="80" y2="58" stroke="var(--accent-bright)" stroke-width="1.5" stroke-dasharray="3,2"/><rect x="80" y="40" width="50" height="36" fill="var(--badge-bg)" stroke="var(--accent-bright)" stroke-width="1.5"/><text x="86" y="55" fill="var(--accent-bright)" font-size="6" font-family="monospace">EXAKT HASH</text><text x="86" y="66" fill="var(--text-muted)" font-size="5" font-family="monospace">QUOTIENT</text><line x1="130" y1="58" x2="155" y2="58" stroke="var(--accent-bright)" stroke-width="1.5"/><rect x="155" y="45" width="40" height="26" fill="var(--badge-bg)" stroke="var(--border)" stroke-width="1.5"/><text x="160" y="61" fill="var(--status-online)" font-size="6" font-family="monospace">LEDGER</text><circle cx="100" cy="18" r="7" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="1"/><text x="92" y="11" fill="var(--text-muted)" font-size="5" font-family="monospace">frieren (NAS)</text><line x1="100" y1="25" x2="100" y2="40" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,2"/></svg>
+            <span>NixOS / Go</span>
+            <p class="details">{{S1_INSPECTOR}}</p>
+          </aside>
+          <div class="card-actions">
+            <button class="read">Alle Details +</button>
+            <button class="advance">{{S2_NAME}} ↓</button>
+          </div>
         </section>
 
+        <section class="sector-plane" id="sector2" tabindex="-1" aria-label="{{S2_NAME}}">
+          <div class="copy">
+            <div class="sector-tag">02 / {{S2_NAME}}</div>
+            <div class="content">
+              <h2>{{S2_TITLE}}</h2>
+              <p class="muted blurb">{{S2_BLURB}}</p>
+              <div class="cards-grid">{{SECTOR2}}</div>
+              <div class="details">
+                <h3>{{S2_ARSENAL}}</h3>
+                <div class="cards-grid">{{SKILLS}}</div>
+              </div>
+            </div>
+          </div>
+          <aside class="visual-stage">
+            <span>Z / {{S2_DEPTH}}</span>
+            <svg width="220" height="140" viewBox="0 0 200 120"><path d="M 10 60 Q 35 15, 60 60 T 110 60 T 160 60 T 195 60" fill="none" stroke="var(--accent-bright)" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="var(--accent-bright)"/><circle cx="110" cy="60" r="3" fill="var(--status-online)"/><circle cx="160" cy="60" r="3" fill="var(--accent-bright)"/><text x="12" y="100" fill="var(--text-muted)" font-size="6" font-family="monospace">FIB: [1, 2, 3, 5, 8, 13, 21, 34]</text><text x="12" y="112" fill="var(--accent-bright)" font-size="6" font-family="monospace">BREITE: 12 (CODE-SENSITIVITÄT)</text><line x1="10" y1="60" x2="195" y2="60" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,4"/></svg>
+            <span>FSVM</span>
+            <p class="details">{{S2_INSPECTOR}}</p>
+          </aside>
+          <div class="card-actions">
+            <button class="read">Alle Details +</button>
+            <button class="advance">{{S3_NAME}} ↓</button>
+          </div>
+        </section>
+
+        <section class="sector-plane" id="sector3" tabindex="-1" aria-label="{{S3_NAME}}">
+          <div class="copy">
+            <div class="sector-tag">03 / {{S3_NAME}}</div>
+            <div class="content">
+              <h2>{{S3_TITLE}}</h2>
+              <p class="muted blurb">{{S3_BLURB}}</p>
+              <div class="cards-grid">{{SECTOR3}}</div>
+            </div>
+          </div>
+          <aside class="visual-stage">
+            <span>Z / {{S3_DEPTH}}</span>
+            <svg width="220" height="140" viewBox="0 0 200 120"><path d="M 20 95 Q 100 15, 180 95 Z" fill="var(--solar-fill)" stroke="var(--accent-bright)" stroke-width="2"/><line x1="20" y1="95" x2="180" y2="95" stroke="var(--border)" stroke-width="1.5"/><line x1="100" y1="15" x2="100" y2="95" stroke="var(--status-online)" stroke-width="1" stroke-dasharray="2,2"/><text x="75" y="12" fill="var(--status-online)" font-size="6" font-family="monospace">SPITZE: 1.020 W/m²</text><text x="25" y="110" fill="var(--text-muted)" font-size="6" font-family="monospace">SOLARE ANLAGENBEWERTUNG: 100M+ $</text></svg>
+            <span>O3 Energy / Fraunhofer ISE</span>
+            <p class="details">{{S3_INSPECTOR}}</p>
+          </aside>
+          <div class="card-actions">
+            <button class="read">Alle Details +</button>
+            <button class="advance">{{S4_NAME}} ↓</button>
+          </div>
+        </section>
+
+        <section class="sector-plane" id="sector4" tabindex="-1" aria-label="{{S4_NAME}}">
+          <div class="copy">
+            <div class="sector-tag">04 / {{S4_NAME}}</div>
+            <div class="content">
+              <h2>{{S4_TITLE}}</h2>
+              <div class="cards-grid">{{EDUCATION}}</div>
+              <div class="details">
+                <h2>{{S4_HOW}}</h2>
+                <div class="cards-grid">{{PRINCIPLES}}</div>
+                <strong>{{UI_READY}}</strong> {{UI_DISPATCH}}
+              </div>
+              <div class="tag-list">
+                <a href="mailto:{{EMAIL}}" class="btn btn-primary">{{EMAIL}}</a>
+                <a href="{{GITHUB_URL}}" target="_blank" rel="noopener" class="btn">GitHub</a>
+              </div>
+            </div>
+          </div>
+          <aside class="visual-stage">
+            <span>Z / {{S4_DEPTH}}</span>
+            <svg width="150" height="140" viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" fill="none" stroke="var(--border)" stroke-width="1.5"/><path d="M 15 85 A 70 70 0 0 1 85 15 A 43.2 43.2 0 0 0 41.8 15 A 26.7 26.7 0 0 1 41.8 41.8" fill="none" stroke="var(--accent-bright)" stroke-width="2"/><text x="25" y="93" fill="var(--accent-bright)" font-size="6" font-family="monospace">φ = 1.61803 (TYPST)</text><text x="20" y="10" fill="var(--text-muted)" font-size="5" font-family="monospace">MINES · UNI FREIBURG</text></svg>
+            <span>Mines / Freiburg</span>
+            <p class="details">{{S4_INSPECTOR}}</p>
+          </aside>
+          <div class="card-actions">
+            <button class="read">Alle Details +</button>
+            <button class="advance">{{S0_NAME}} ↑</button>
+          </div>
+        </section>
       </div>
     </div>
+  </main>
 
-    <!-- =================================================================
-         CYBER VISUAL TELEMETRY INSPECTOR PANE (Right Sidebar)
-         ================================================================= -->
-    <aside id="inspectorPane" aria-label="Visuelle Telemetrie und Diagnose">
-      <div class="inspector-header">
-        <div style="display: flex; align-items: center; gap: 0.4rem;">
-          <span class="status-dot"></span>
-          <span>DIAGNOSE / TELEMETRIE</span>
-        </div>
-        <span id="inspectorSectorTag" style="color: var(--accent-bright);">[SEK.00]</span>
-      </div>
-
-      <div class="inspector-body">
-        
-        <!-- VISUAL STAGE: DYNAMIC ACCORDING TO SECTOR -->
-        <div class="visual-stage" id="visualStageBox">
-          <div class="scanline"></div>
-          <div class="visual-stage-header">
-            <span id="visualStageTitle">RADAR / GEOLOKATIONSMATRIX</span>
-            <span id="visualStageCoords">48.14° N · 7.99° O</span>
-          </div>
-
-          <!-- STAGE GRAPHIC CONTAINER -->
-          <div id="visualCanvas" style="height: 160px; display: flex; align-items: center; justify-content: center; position: relative;">
-            <!-- SVG Visuals injected by script -->
-          </div>
-        </div>
-
-        <!-- TELEMETRY METRIC MONITOR -->
-        <div class="visual-stage" style="padding: 0.6rem;">
-          <div class="visual-stage-header" style="margin-bottom: 0.35rem;">
-            <span>SYSTEM-VITALMONITOR</span>
-            <span style="color: var(--status-online);">● NOMINAL</span>
-          </div>
-          <div class="cyber-metric-row">
-            <span class="muted">BETRIEBSSTATUS</span>
-            <span style="color: var(--status-online);">AKTIV / VERFÜGBAR</span>
-          </div>
-          <div class="cyber-metric-row">
-            <span class="muted">ZIEL-LATENZ</span>
-            <span>&lt; 50ms KONTEXT</span>
-          </div>
-          <div class="cyber-metric-row">
-            <span class="muted">BUNDLE-BUDGET</span>
-            <span>{{GZIP_SIZE}} / 14KB TCP [PASS]</span>
-          </div>
-          <div class="cyber-metric-row">
-            <span class="muted">REPRODUZIERBARKEIT</span>
-            <span>NIXOS FLAKES (HERMETISCH)</span>
-          </div>
-          <div class="cyber-metric-row" style="border-bottom: none;">
-            <span class="muted">STANDORT / ZEITZONE</span>
-            <span>MEZ / UTC+1 (REMOTE)</span>
-          </div>
-        </div>
-
-        <!-- ACTIVE SECTOR CONTEXT SUMMARY -->
-        <div class="visual-stage" style="padding: 0.6rem; flex: 1;">
-          <div class="visual-stage-header" style="margin-bottom: 0.35rem;">
-            <span>SEKTOR-FOKUS SCHEMA</span>
-            <span id="inspectorSubTag">ARBEITSBEREICH</span>
-          </div>
-          <p id="inspectorDescription" style="font-size: 0.74rem; color: var(--text-muted); line-height: 1.45; margin: 0;">{{S0_INSPECTOR}}</p>
-        </div>
-
-      </div>
-
-      <div class="inspector-footer">
-        <span id="liveClock">00:00:00 UTC</span>
-        <span style="color: var(--accent-bright);">HTTP/3 BEREIT</span>
-      </div>
-    </aside>
-
-  </div>
-
-  <!-- PERSISTENT BOTTOM HUD RAIL -->
   <footer class="spatial-hud-bottom">
-    <nav class="sector-nav-rail" aria-label="Sektor-Navigation">
-      <span class="muted" style="margin-right: 0.35rem;">{{UI_RAIL_LABEL}}</span>
+    <nav class="sector-nav-rail" aria-label="Sektoren">
+      <button id="prev" aria-label="Voriger Sektor">↑</button>
       {{NAV_RAIL}}
+      <button id="next" aria-label="Nächster Sektor">↓</button>
     </nav>
-
-    <div style="display: flex; align-items: center; gap: 1rem; color: var(--text-muted);">
-      <span>{{GZIP_SIZE}} GZIP (14KB BUDGET)</span>
-      <span>0 WEBGL-BALLAST</span>
-      <a href="{{WEBSITE_URL}}">bountystash.com</a>
-    </div>
   </footer>
 
-  <!-- SPATIAL 3D ENGINE v3 (DEUTSCH) -->
   <script>
-    (function(){
-      var sectorNames = {{SECTOR_NAMES_JS}};
-      var sectorDepths = {{SECTOR_DEPTHS_JS}};
-      var currentSector = 0;
-      var totalSectors = 5;
-
-      var viewport = document.getElementById('spatialViewport');
-      var world = document.getElementById('cameraWorld');
-      var hudCoord = document.getElementById('hudCoordinates');
-      var navBtns = document.querySelectorAll('.nav-sector-btn');
-      var sectorEls = [];
-      for (var i = 0; i < totalSectors; i++) {
-        sectorEls.push(document.getElementById('sector' + i));
-      }
-
-      // Visual Inspector Elements
-      var visualCanvas = document.getElementById('visualCanvas');
-      var visualTitle = document.getElementById('visualStageTitle');
-      var visualCoords = document.getElementById('visualStageCoords');
-      var inspectorTag = document.getElementById('inspectorSectorTag');
-      var inspectorSubTag = document.getElementById('inspectorSubTag');
-      var inspectorDesc = document.getElementById('inspectorDescription');
-
-      // Visual Diagrams (SVGs)
-      var visualGraphics = [
-        '<svg width="150" height="150" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--border)" stroke-width="1.5"/><circle cx="50" cy="50" r="30" fill="none" stroke="var(--border)" stroke-width="1"/><circle cx="50" cy="50" r="15" fill="none" stroke="var(--border)" stroke-dasharray="2,2"/><line x1="50" y1="5" x2="50" y2="95" stroke="var(--border)" stroke-width="1"/><line x1="5" y1="50" x2="95" y2="50" stroke="var(--border)" stroke-width="1"/><circle cx="50" cy="50" r="4" fill="var(--accent-bright)"/><circle class="radar-pulse" cx="50" cy="50" r="10" fill="none" stroke="var(--accent-bright)" stroke-width="1.5"/><text x="56" y="46" fill="var(--accent-bright)" font-size="6" font-family="monospace">GUTACH (DE)</text></svg>',
-        '<svg width="220" height="140" viewBox="0 0 200 120"><rect x="10" y="45" width="45" height="26" fill="var(--badge-bg)" stroke="var(--border)" stroke-width="1.5"/><text x="18" y="61" fill="var(--text)" font-size="7" font-family="monospace">EINGANG</text><line x1="55" y1="58" x2="80" y2="58" stroke="var(--accent-bright)" stroke-width="1.5" stroke-dasharray="3,2"/><rect x="80" y="40" width="50" height="36" fill="var(--badge-bg)" stroke="var(--accent-bright)" stroke-width="1.5"/><text x="86" y="55" fill="var(--accent-bright)" font-size="6" font-family="monospace">EXAKT HASH</text><text x="86" y="66" fill="var(--text-muted)" font-size="5" font-family="monospace">QUOTIENT</text><line x1="130" y1="58" x2="155" y2="58" stroke="var(--accent-bright)" stroke-width="1.5"/><rect x="155" y="45" width="40" height="26" fill="var(--badge-bg)" stroke="var(--border)" stroke-width="1.5"/><text x="160" y="61" fill="var(--status-online)" font-size="6" font-family="monospace">LEDGER</text><circle cx="100" cy="18" r="7" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="1"/><text x="92" y="11" fill="var(--text-muted)" font-size="5" font-family="monospace">frieren (NAS)</text><line x1="100" y1="25" x2="100" y2="40" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,2"/></svg>',
-        '<svg width="220" height="140" viewBox="0 0 200 120"><path d="M 10 60 Q 35 15, 60 60 T 110 60 T 160 60 T 195 60" fill="none" stroke="var(--accent-bright)" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="var(--accent-bright)"/><circle cx="110" cy="60" r="3" fill="var(--status-online)"/><circle cx="160" cy="60" r="3" fill="var(--accent-bright)"/><text x="12" y="100" fill="var(--text-muted)" font-size="6" font-family="monospace">FIB: [1, 2, 3, 5, 8, 13, 21, 34]</text><text x="12" y="112" fill="var(--accent-bright)" font-size="6" font-family="monospace">BREITE: 12 (CODE-SENSITIVITÄT)</text><line x1="10" y1="60" x2="195" y2="60" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,4"/></svg>',
-        '<svg width="220" height="140" viewBox="0 0 200 120"><path d="M 20 95 Q 100 15, 180 95 Z" fill="var(--solar-fill)" stroke="var(--accent-bright)" stroke-width="2"/><line x1="20" y1="95" x2="180" y2="95" stroke="var(--border)" stroke-width="1.5"/><line x1="100" y1="15" x2="100" y2="95" stroke="var(--status-online)" stroke-width="1" stroke-dasharray="2,2"/><text x="75" y="12" fill="var(--status-online)" font-size="6" font-family="monospace">SPITZE: 1.020 W/m²</text><text x="25" y="110" fill="var(--text-muted)" font-size="6" font-family="monospace">SOLARE ANLAGENBEWERTUNG: 100M+ $</text></svg>',
-        '<svg width="150" height="140" viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" fill="none" stroke="var(--border)" stroke-width="1.5"/><path d="M 15 85 A 70 70 0 0 1 85 15 A 43.2 43.2 0 0 0 41.8 15 A 26.7 26.7 0 0 1 41.8 41.8" fill="none" stroke="var(--accent-bright)" stroke-width="2"/><text x="25" y="93" fill="var(--accent-bright)" font-size="6" font-family="monospace">φ = 1.61803 (TYPST)</text><text x="20" y="10" fill="var(--text-muted)" font-size="5" font-family="monospace">MINES · UNI FREIBURG</text></svg>'
-      ];
-
-      var sectorDescriptions = {{SECTOR_DESCRIPTIONS_JS}};
-
-      function updateInspector(idx) {
-        if (!visualCanvas) return;
-        visualCanvas.innerHTML = visualGraphics[idx] || '';
-        inspectorTag.textContent = '[SEK.0' + idx + ']';
-        visualTitle.textContent = sectorNames[idx] + ' TELEMETRIE-SCHEMA';
-        visualCoords.textContent = 'TIEFE: -' + sectorDepths[idx] + 'px';
-        inspectorSubTag.textContent = sectorNames[idx];
-        inspectorDesc.textContent = sectorDescriptions[idx] || '';
-      }
-
-      function setActiveSector(idx) {
-        if (idx < 0) idx = 0;
-        if (idx >= totalSectors) idx = totalSectors - 1;
-        currentSector = idx;
-
-        navBtns.forEach(function(btn, bIdx) {
-          if (bIdx === idx) btn.classList.add('active');
-          else btn.classList.remove('active');
-        });
-
-        var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-        if (isFlat) {
-          hudCoord.textContent = '[ DOKUMENT // SEKTOR: 0' + idx + ' ' + sectorNames[idx] + ' ]';
-        } else {
-          hudCoord.textContent = '[ TIEFE: Z -' + sectorDepths[idx] + ' // SEKTOR: 0' + idx + ' ' + sectorNames[idx] + ' ]';
-        }
-
-        updateInspector(idx);
-      }
-
-      function updatePlanes() {
-        var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-        if (isFlat) return;
-
-        sectorEls.forEach(function(el, idx) {
-          if (!el) return;
-          el.classList.remove('plane-active', 'plane-depth-1', 'plane-depth-2', 'plane-hidden');
-
-          if (idx === currentSector) {
-            el.classList.add('plane-active');
-          } else if (idx === currentSector + 1) {
-            el.classList.add('plane-depth-1');
-          } else if (idx === currentSector + 2) {
-            el.classList.add('plane-depth-2');
-          } else {
-            el.classList.add('plane-hidden');
-          }
-        });
-
-        setActiveSector(currentSector);
-      }
-
-      function jumpTo(idx) {
-        if (idx < 0) idx = 0;
-        if (idx >= totalSectors) idx = totalSectors - 1;
-
-        if (typeof playTone === 'function') playTone(540 + idx * 80, 0.035);
-
-        var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-        if (isFlat) {
-          setActiveSector(idx);
-          if (sectorEls[idx]) {
-            sectorEls[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        } else {
-          currentSector = idx;
-          updatePlanes();
-        }
-      }
-
-      window.spatialNav = { jumpTo: jumpTo };
-
-      // Mouse-Wheel Z-Axis Zoom
-      var wheelDebounce = null;
-      window.addEventListener('wheel', function(e){
-        var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-        if (isFlat) return;
-
-        var activeEl = sectorEls[currentSector];
-        if (activeEl && activeEl.contains(e.target)) {
-          var atBottom = activeEl.scrollHeight - activeEl.scrollTop <= activeEl.clientHeight + 2;
-          var atTop = activeEl.scrollTop <= 2;
-          if (e.deltaY > 0 && !atBottom) return;
-          if (e.deltaY < 0 && !atTop) return;
-        }
-
-        e.preventDefault();
-        if (wheelDebounce) return;
-        wheelDebounce = setTimeout(function(){ wheelDebounce = null; }, 300);
-
-        if (e.deltaY > 15) {
-          jumpTo(currentSector + 1);
-        } else if (e.deltaY < -15) {
-          jumpTo(currentSector - 1);
-        }
-      }, { passive: false });
-
-      // Keyboard Controls
-      window.addEventListener('keydown', function(e){
-        var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-
-        if (e.key === 'ArrowDown' || e.key === 's') {
-          if (!isFlat) { e.preventDefault(); jumpTo(currentSector + 1); }
-          else if (viewport && (e.target === document.body || e.target === document.documentElement)) {
-            viewport.scrollBy({ top: 120, behavior: 'smooth' });
-          }
-        } else if (e.key === 'ArrowUp' || e.key === 'w') {
-          if (!isFlat) { e.preventDefault(); jumpTo(currentSector - 1); }
-          else if (viewport && (e.target === document.body || e.target === document.documentElement)) {
-            viewport.scrollBy({ top: -120, behavior: 'smooth' });
-          }
-        } else if (e.key === 'PageDown' || e.key === ' ') {
-          if (!isFlat) { e.preventDefault(); jumpTo(currentSector + 1); }
-          else if (viewport && (e.target === document.body || e.target === document.documentElement)) {
-            e.preventDefault();
-            viewport.scrollBy({ top: viewport.clientHeight * 0.8, behavior: 'smooth' });
-          }
-        } else if (e.key === 'PageUp') {
-          if (!isFlat) { e.preventDefault(); jumpTo(currentSector - 1); }
-          else if (viewport && (e.target === document.body || e.target === document.documentElement)) {
-            e.preventDefault();
-            viewport.scrollBy({ top: -viewport.clientHeight * 0.8, behavior: 'smooth' });
-          }
-        } else if (e.key >= '0' && e.key <= '4') {
-          jumpTo(parseInt(e.key, 10));
-        }
-      });
-
-      // Subtle Cursor Holographic Parallax
-      var lastTiltTime = 0;
-      window.addEventListener('mousemove', function(e){
-        var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-        if (isFlat) return;
-
-        if (e.target && e.target.closest && e.target.closest('a, button, .btn, nav, #inspectorPane')) {
-          world.style.transform = 'none';
-          return;
-        }
-
-        var now = performance.now();
-        if (now - lastTiltTime < 45) return;
-        lastTiltTime = now;
-
-        var cx = window.innerWidth / 2;
-        var cy = window.innerHeight / 2;
-        var tiltX = ((e.clientY - cy) / cy) * -1.8;
-        var tiltY = ((e.clientX - cx) / cx) * 2.0;
-        world.style.transform = 'rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg)';
-      });
-
-      // High-Precision ScrollSpy
-      function checkActiveSectorOnScroll() {
-        var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-        if (!isFlat) return;
-
-        if (viewport && (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 35)) {
-          if (currentSector !== totalSectors - 1) {
-            setActiveSector(totalSectors - 1);
-          }
-          return;
-        }
-
-        var vpRect = viewport ? viewport.getBoundingClientRect() : { top: 48, height: window.innerHeight - 92 };
-        var triggerY = vpRect.top + Math.min(vpRect.height * 0.35, 240);
-        var chosenIdx = -1;
-
-        for (var i = 0; i < totalSectors; i++) {
-          var el = sectorEls[i];
-          if (!el) continue;
-          var rect = el.getBoundingClientRect();
-          if (rect.top <= triggerY && rect.bottom > triggerY) {
-            chosenIdx = i;
-            break;
-          }
-        }
-
-        if (chosenIdx === -1) {
-          var minDistance = Infinity;
-          for (var j = 0; j < totalSectors; j++) {
-            var sEl = sectorEls[j];
-            if (!sEl) continue;
-            var r = sEl.getBoundingClientRect();
-            var dist = Math.abs(r.top - triggerY);
-            if (dist < minDistance) {
-              minDistance = dist;
-              chosenIdx = j;
-            }
-          }
-        }
-
-        if (chosenIdx !== -1 && chosenIdx !== currentSector) {
-          setActiveSector(chosenIdx);
-        }
-      }
-
-      if (viewport) {
-        viewport.addEventListener('scroll', checkActiveSectorOnScroll, { passive: true });
-      }
-      window.addEventListener('scroll', checkActiveSectorOnScroll, { passive: true });
-
-      // View Toggle
-      var viewBtn = document.getElementById('viewToggleBtn');
-      var viewLbl = document.getElementById('viewLabel');
-      viewBtn.addEventListener('click', function(){
-        var cur = document.documentElement.getAttribute('data-view') || '3d';
-        var next = cur === '3d' ? 'flat' : '3d';
-        document.documentElement.setAttribute('data-view', next);
-        viewLbl.textContent = next === '3d' ? '3D HUD' : 'DOKUMENT';
-        try { localStorage.setItem('viewMode', next); } catch(e){}
-
-        if (next === 'flat') {
-          sectorEls.forEach(function(el){
-            if (el) {
-              el.classList.remove('plane-depth-1', 'plane-depth-2', 'plane-hidden');
-              el.classList.add('plane-active');
-            }
-          });
-          world.style.transform = 'none';
-          setActiveSector(currentSector);
-          setTimeout(function(){
-            if (sectorEls[currentSector]) {
-              sectorEls[currentSector].scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }, 60);
-        } else {
-          if (viewport) viewport.scrollTop = 0;
-          updatePlanes();
-        }
-      });
-
-      // Theme Toggle
-      var themeBtn = document.getElementById('themeToggleBtn');
-      var themeLbl = document.getElementById('themeLabel');
-      themeBtn.addEventListener('click', function(){
-        var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-        var next = cur === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        themeLbl.textContent = next.toUpperCase();
-        try { localStorage.setItem('theme', next); } catch(e){}
-      });
-
-      // Live Clock
-      function updateClock() {
-        var clockEl = document.getElementById('liveClock');
-        if (!clockEl) return;
-        var d = new Date();
-        clockEl.textContent = d.toISOString().substring(11, 19) + ' UTC';
-      }
-      setInterval(updateClock, 1000);
-      updateClock();
-
-      // CRT Scanline Toggle
-      var crtBtn = document.getElementById('crtToggleBtn');
-      var crtLbl = document.getElementById('crtLabel');
-      function setCrt(enable) {
-        if (enable) {
-          document.body.classList.add('crt-enabled');
-          if (crtLbl) crtLbl.textContent = 'ON';
-        } else {
-          document.body.classList.remove('crt-enabled');
-          if (crtLbl) crtLbl.textContent = 'OFF';
-        }
-        try { localStorage.setItem('crtFilter', enable ? 'on' : 'off'); } catch(e){}
-      }
-      var savedCrt = 'on';
-      try { savedCrt = localStorage.getItem('crtFilter') || 'on'; } catch(e){}
-      setCrt(savedCrt === 'on');
-      if (crtBtn) {
-        crtBtn.addEventListener('click', function(){
-          var isEnabled = document.body.classList.contains('crt-enabled');
-          setCrt(!isEnabled);
-        });
-      }
-
-      // Web Audio SFX Synthesizer
-      var sfxBtn = document.getElementById('sfxToggleBtn');
-      var sfxLbl = document.getElementById('sfxLabel');
-      var audioCtx = null;
-      var audioEnabled = false;
-      try { audioEnabled = localStorage.getItem('sfxAudio') === 'on'; } catch(e){}
-      if (sfxLbl) sfxLbl.textContent = audioEnabled ? 'ON' : 'MUTE';
-
-      function playTone(freq, dur) {
-        if (!audioEnabled) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq || 700, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.035));
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + (dur || 0.035));
-        } catch(e){}
-      }
-
-      if (sfxBtn) {
-        sfxBtn.addEventListener('click', function(){
-          audioEnabled = !audioEnabled;
-          if (sfxLbl) sfxLbl.textContent = audioEnabled ? 'ON' : 'MUTE';
-          try { localStorage.setItem('sfxAudio', audioEnabled ? 'on' : 'off'); } catch(e){}
-          if (audioEnabled) playTone(880, 0.04);
-        });
-      }
-
-      // Mobile Touch Gesture Support
-      var touchStartY = 0;
-      if (viewport) {
-        viewport.addEventListener('touchstart', function(e) {
-          if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY;
-        }, { passive: true });
-        viewport.addEventListener('touchend', function(e) {
-          var isFlat = document.documentElement.getAttribute('data-view') === 'flat';
-          if (isFlat) return;
-          if (e.changedTouches && e.changedTouches[0]) {
-            var diffY = touchStartY - e.changedTouches[0].clientY;
-            if (diffY > 45) {
-              jumpTo(currentSector + 1);
-            } else if (diffY < -45) {
-              jumpTo(currentSector - 1);
-            }
-          }
-        }, { passive: true });
-      }
-
-      // Initial Setup
-      var initView = document.documentElement.getAttribute('data-view') || '3d';
-      viewLbl.textContent = initView === '3d' ? '3D HUD' : 'DOKUMENT';
-      if (initView === 'flat') {
-        sectorEls.forEach(function(el){
-          if (el) {
-            el.classList.remove('plane-depth-1', 'plane-depth-2', 'plane-hidden');
-            el.classList.add('plane-active');
-          }
-        });
-        setActiveSector(0);
-      } else {
-        updatePlanes();
-      }
-    })();
+    {{HOME_JS}}
   </script>
 </body>
 </html>

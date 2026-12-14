@@ -559,7 +559,7 @@ div.details { margin: 1.4rem 0; }
   .hud-control-btn { padding: .5rem .35rem; }
   .brand { font-size: .9rem; }
   .console .btn { padding: .55rem; }
-  #sector0 .content > .tag-list {
+  #sector0:not(.minimal) .content > .tag-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -587,6 +587,13 @@ div.details { margin: 1.4rem 0; }
   .console h1 { font-size: 2rem; }
   .console .lead { font-size: 1rem; }
   .visual-stage { padding: 10px; }
+}
+@media (max-height: 310px) {
+  .console .spatial-hud-top, .console .spatial-hud-bottom, .card-actions {
+    padding-block: .15rem;
+  }
+  .console .minimal .lead, .console .minimal h2 { margin: 0; }
+  .console .minimal .copy { padding-block: .25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

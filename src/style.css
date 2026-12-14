@@ -542,6 +542,7 @@ button:disabled { cursor: default; opacity: .35; }
 }
 div.details { margin: 1.4rem 0; }
 .details.mono { font-size: .86rem; }
+.mobile-location { display: none; }
 .details .tag-list, .details .cards-grid { margin: .75rem 0; }
 
 @media (max-width: 1000px) {
@@ -549,6 +550,7 @@ div.details { margin: 1.4rem 0; }
   .nav-sector-btn { padding-inline: .2rem; }
 }
 @media (max-width: 800px) {
+  .mobile-location { display: block; }
   .console .sector-plane { grid-template-columns: minmax(0, 1fr); }
   .visual-stage, .nav-sector-btn span, #liveClock, .zoom-hint { display: none; }
   .console #cameraWorld { max-width: 38rem; }

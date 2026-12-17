@@ -9,38 +9,36 @@
     - Experience, telemetry labels, and bio descriptions in idiomatic German.
     - The stated level is B2, per the CV; do not upgrade it in copy.
 - [x] **Language Switcher UI**:
-  - [x] Add minimal HUD language toggle (`[EN | DE]`) in persistent top telemetry bar.
+  - [x] Add a home page HUD link to the other locale (`DE` on English, `EN` on German).
   - [x] Dual-artifact routing: `/` for English, `/de/` for German.
-  - [x] Instantaneous static zero-FOUT rendering.
-- [x] **14KB TCP Budget Maintenance**:
-  - [x] Benchmark impact of bilingual strings on the 14KB TCP Envelope (< 14,336 bytes gzipped).
-  - [x] Dual-artifact compilation implemented:
-    - `/` (English: 13.37 KB gzipped — 650 bytes margin)
-    - `/de/` (German: 13.21 KB gzipped — 813 bytes margin)
+  - [x] Render each locale as its own static page, with no client-side translation.
+- [x] **14 KB Gzip Budget Maintenance**:
+  - [x] Report gzip sizes for both home pages and warn, without failing the build, above 14,336 bytes.
+  - [x] Track the current measurements in the [README](README.md).
 
 ---
 
 ## 2. Final Touch-Ups & Visual Polish
 - [x] **3D Spatial Depth Engine & Gestures**:
-  - [x] Holographic parallax damping on desktop with hover-freeze protection for clicks.
+  - [x] CSS depth transitions between cards, with wheel and trackpad navigation.
   - [x] Touch gesture swipe mapping (swipe-to-depth up/down) for mobile devices.
   - [x] Retro CRT scanline filter toggle in HUD with persistent `localStorage`.
   - [x] Web Audio API procedural sound synthesizer (subtle sine clicks on navigation).
 - [x] **Telemetry Visualizations (Right Pane)**:
   - [x] High-DPI inline SVG telemetry rendering across all 5 sectors.
-  - [x] Gutach / Freiburg coordinates radar animation and solar diurnal yield curve.
-  - [x] Dual-pane desktop and single-pane responsive mobile view.
+  - [x] Animated radar with a Gutach / Freiburg location label and a diurnal solar yield curve.
+  - [x] Per-sector telemetry pane on desktop, hidden on narrow screens.
 - [x] **Accessibility & Fallbacks**:
-  - [x] Semantic HTML sections, ARIA tags, and keyboard navigation (0-4, Arrows, PageUp/Down).
-  - [x] Flat Document mode (`[ VIEW: FLAT DOC ]`) for natural linear reading and printing.
+  - [x] Semantic HTML sections, ARIA labels, and keyboard navigation (0–4, Up/Down, Page Up/Down).
+  - [x] Flat Document mode (`FLAT DOC`) for linear reading, with reduced-motion support.
 
 ---
 
 ## 3. Deployment & CI/CD Pipeline
 - [x] **Git Pre-Push Cloudflare Nudge Hook**:
-  - [x] Interactive `pre-push` hook installed in `.git/hooks/pre-push`.
-  - [x] Prompts operator via `gum confirm` to optionally deploy updated build to Cloudflare Pages preview.
-  - [x] Non-blocking 15-second timeout fallback (auto-skips if unattended).
+  - [x] Optional hook provided in `scripts/pre-push.sh`.
+  - [x] Prompts interactively to deploy the updated build to Cloudflare Pages preview.
+  - [x] Skips non-interactive pushes. The prompt defaults to no after 15 seconds with `gum` or 10 seconds with the shell fallback.
 - [x] **Production Promotion Protocol**:
   - [x] Keep preview isolated at `https://preview.cv-resume-40q.pages.dev`.
   - [x] Production deployed 2026-11-12 (build `2d4d5b71`) — a Pages environment variable only reaches a new deployment, so setting `BOUNTYSTASH_API` required one.

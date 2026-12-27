@@ -17,6 +17,10 @@
  * /api/work are proxied to cmd/console-api, which stores the message before it
  * mails it. The local Resend path below stays as the fallback, so the form keeps
  * working if that service is unreachable.
+ *
+ * DECISION PLANE: GET-only, exact-route allowlist for /api/v1/decision/* (see
+ * DECISION_ROUTES). The tenant's own bearer token is forwarded; the Worker holds
+ * no decision credential. Status codes and rate-limit headers pass through.
  * ============================================================================
  */
 
@@ -158,6 +162,102 @@ async function proxy(request, api, path) {
   }
 }
 
+
+// ---- Decision Plane proxy ---------------------------------------------------
+// Read-only views only: every route is GET, nothing here can write to the
+// ledger. Each entry lists the query parameters it accepts and how each is
+// validated; anything else is refused before a request leaves the Worker.
+const DECISION_PREFIX = '/api/v1/decision/';
+const DECISION_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+const DIGITS = (max) => (v) => /^\d{1,15}$/.test(v) && Number(v) <= max;
+const ID_PARAM = (v) => DECISION_ID.test(v);
+
+const DECISION_ROUTES = [
+  { pattern: /^ledger$/, query: { context_id: ID_PARAM, after: DIGITS(Number.MAX_SAFE_INTEGER), limit: DIGITS(500) } },
+  { pattern: /^ui\/risk-frontier$/, query: { context_id: ID_PARAM }, required: ['context_id'] },
+  { pattern: /^ui\/reliability-curve$/, query: { context_id: ID_PARAM }, required: ['context_id'] },
+  { pattern: /^ui\/capacity-heatmap$/, query: {} },
+  { pattern: /^models\/[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\/latest$/, query: {} },
+  { pattern: /^usage$/, query: { recent: DIGITS(200) } },
+];
+
+const DECISION_PASS_HEADERS = [
+  'content-type',
+  'retry-after',
+  'x-ratelimit-limit',
+  'x-ratelimit-remaining',
+  'x-ratelimit-reset',
+  'www-authenticate',
+];
+
+function json(status, body, extra) {
+  return new Response(JSON.stringify(body) + '\n', {
+    status,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...(extra || {}) },
+  });
+}
+
+function isDecisionPath(request) {
+  // `new URL` resolves dot segments, so the raw text is checked as well.
+  const raw = String(request.url).replace(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i, '').split(/[?#]/)[0];
+  const { pathname } = new URL(request.url);
+  return pathname.startsWith(DECISION_PREFIX) || raw.toLowerCase().startsWith(DECISION_PREFIX);
+}
+
+function matchDecisionRoute(url, raw) {
+  // Encoded separators, backslashes, empty or dot segments never reach the backend.
+  if (/[%\\\u0000]/.test(raw) || /\/\/|\/\.\.?(\/|$)/.test(raw) || raw !== url.pathname) {
+    return { error: json(400, { error: 'invalid path' }) };
+  }
+  const rest = url.pathname.slice(DECISION_PREFIX.length);
+  const route = DECISION_ROUTES.find((r) => r.pattern.test(rest));
+  if (!route) return { error: json(404, { error: 'not found' }) };
+  const seen = new Set();
+  for (const [key, value] of url.searchParams) {
+    const check = Object.prototype.hasOwnProperty.call(route.query, key) ? route.query[key] : null;
+    if (!check || seen.has(key) || !check(value)) {
+      return { error: json(400, { error: 'invalid query parameter: ' + key.slice(0, 40) }) };
+    }
+    seen.add(key);
+  }
+  for (const key of route.required || []) {
+    if (!seen.has(key)) return { error: json(400, { error: 'missing query parameter: ' + key }) };
+  }
+  return { route };
+}
+
+async function decisionProxy(request, env) {
+  const url = new URL(request.url);
+  const raw = String(request.url).replace(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i, '').split(/[?#]/)[0];
+  const matched = matchDecisionRoute(url, raw);
+  if (matched.error) return matched.error;
+  if (request.method !== 'GET') {
+    return json(405, { error: 'method not allowed' }, { allow: 'GET' });
+  }
+  const api = backend(env);
+  if (!api) return json(404, { error: 'decision plane not configured' });
+
+  const headers = {
+    accept: 'application/json',
+    'user-agent': 'bountystash-console-worker/1.0',
+  };
+  const auth = request.headers.get('authorization') || '';
+  if (/^Bearer [\x21-\x7e]{1,512}$/.test(auth)) headers.authorization = auth;
+
+  let upstream;
+  try {
+    upstream = await fetch(api + url.pathname + url.search, { method: 'GET', headers, redirect: 'manual' });
+  } catch (error) {
+    return json(502, { error: 'decision plane unreachable' });
+  }
+  const out = new Headers({ 'cache-control': 'no-store', vary: 'authorization' });
+  for (const name of DECISION_PASS_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value) out.set(name, value);
+  }
+  return new Response(upstream.body, { status: upstream.status, headers: out });
+}
+
 export default {
   async fetch(request, env) {
     const { pathname, search } = new URL(request.url);
@@ -178,6 +278,10 @@ export default {
         }
       }
       return submit(request, env);
+    }
+
+    if (isDecisionPath(request)) {
+      return decisionProxy(request, env);
     }
 
     if (pathname === '/api/status' || pathname === '/api/work') {

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-view="flat">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Plane — Matt Ji</title>
+<meta name="description" content="Operator views for the Bountystash Decision Plane: Kelly risk frontier, calibration, Shannon-Hartley capacity and the audit ledger.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231F69FF'/%3E%3Ctext y='.9em' font-size='80' font-family='monospace' font-weight='bold' fill='white'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<style>
+{{DECISION_CSS}}
+</style>
+<script>
+  (function(){
+    try {
+      document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
+      document.documentElement.setAttribute('data-view', localStorage.getItem('viewMode') || 'flat');
+    } catch(e){}
+  })();
+</script>
+</head>
+<body class="decision">
+
+  <header class="spatial-hud-top">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <span class="status-dot"></span>
+      <strong>MATT JI</strong>
+      <span class="muted">// DECISION PLANE</span>
+    </div>
+
+    <div style="color: var(--accent-bright); font-weight: 700;">
+      [ SECTOR: DECISION ]
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
+      <button id="viewToggleBtn" class="hud-control-btn" aria-label="Toggle 3D spatial or flat document view">[ VIEW: <span id="viewLabel">FLAT DOC</span> ]</button>
+      <button id="themeToggleBtn" class="hud-control-btn" aria-label="Toggle dark or light theme">[ <span id="themeLabel">DARK</span> ]</button>
+    </div>
+  </header>
+
+  <div id="workspaceContainer">
+    <div id="spatialViewport">
+      <div id="cameraWorld">
+
+        <section class="sector-plane plane-active" id="sector0" data-sector="0" data-name="DECISION">
+          <div class="sector-tag">
+            <span>// SECTOR: DECISION PLANE</span>
+            <span class="mono">KELLY · SHANNON</span>
+          </div>
+
+          <h1 style="margin: 0.25rem 0;">Decision Plane</h1>
+          <p class="lead">Read-only views of the Kelly gate, the calibrated model, subagent channel capacity and the hash-chained audit ledger for one tenant.</p>
+
+          <form id="dpTokenForm" class="dp-token" autocomplete="off">
+            <label for="dpToken" class="mono">TENANT TOKEN</label>
+            <input id="dpToken" type="password" autocomplete="off" spellcheck="false" placeholder="bearer token (kept in this tab only)">
+            <button type="submit" class="btn btn-primary">Connect</button>
+            <button type="button" id="dpForget" class="btn">Forget</button>
+          </form>
+
+          <div id="dpUsage" class="card dp-usage" aria-live="polite"><p class="muted mono">Waiting for a tenant token.</p></div>
+
+          <div class="dp-tabs" role="tablist" aria-label="Decision views">
+            <button role="tab" id="tab-risk" aria-selected="true" aria-controls="dpView" data-view="risk">RISK FRONTIER</button>
+            <button role="tab" id="tab-calibration" aria-selected="false" aria-controls="dpView" data-view="calibration">CALIBRATION</button>
+            <button role="tab" id="tab-capacity" aria-selected="false" aria-controls="dpView" data-view="capacity">CAPACITY</button>
+            <button role="tab" id="tab-ledger" aria-selected="false" aria-controls="dpView" data-view="ledger">LEDGER</button>
+          </div>
+
+          <div class="dp-filters">
+            <label>Vertical <select id="dpVertical"><option value="">all</option></select></label>
+            <label id="dpContextWrap">Context <select id="dpContext"></select></label>
+            <label id="dpKindWrap" hidden>Kind <select id="dpKind"><option value="">all</option></select></label>
+            <label id="dpOrderWrap" hidden>Order <select id="dpOrder"><option value="desc">newest first</option><option value="asc">oldest first</option></select></label>
+            <button type="button" id="dpRefresh" class="btn">Refresh</button>
+          </div>
+
+          <div id="dpView" class="card" role="tabpanel" aria-live="polite"></div>
+
+          <p class="mono" style="margin-top: 1.5rem;"><a href="/" style="text-decoration: none;">[ ESC &rarr; CONSOLE ]</a></p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="spatial-hud-bottom">
+    <span class="mono">[ DECISION / READ-ONLY ]</span>
+    <span id="liveClock" class="mono">00:00:00 UTC</span>
+    <span class="mono"><a href="/" style="text-decoration: none;">[ ESC &rarr; CONSOLE ]</a></span>
+  </footer>
+
+<script>
+{{CORE_JS}}
+</script>
+<script>
+{{DECISION_JS}}
+</script>
+<script>
+{{PAGE_JS}}
+</script>
+</body>
+</html>

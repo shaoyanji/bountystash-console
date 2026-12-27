@@ -3,7 +3,7 @@
 > Modern Brutalist, 3D Spatial Systems Console & Interactive Workstation for **Matt Ji** (`shaoyanji`). Built with zero framework dependencies, with a **14 KB gzip budget** for each locale's home page.
 
 ![Status](https://img.shields.io/badge/status-active-00ff66?style=flat-square)
-![Gzip Budget: 12.41 KB EN, 12.78 KB DE](https://img.shields.io/badge/14KB%20gzip%20budget-12.41%20KB%20EN%20%2F%2012.78%20KB%20DE-1f69ff?style=flat-square)
+![Gzip Budget: 12.44 KB EN, 12.81 KB DE](https://img.shields.io/badge/14KB%20gzip%20budget-12.44%20KB%20EN%20%2F%2012.81%20KB%20DE-1f69ff?style=flat-square)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-00ff66?style=flat-square)
 ![WebGL Bloat](https://img.shields.io/badge/WebGL-0KB-blueviolet?style=flat-square)
 
@@ -21,7 +21,7 @@
 - **Dual-Mode Engine (3D HUD ↔ Flat Doc)**:
   - **3D HUD Mode**: Shows one active card at a time, with button, wheel, touch, and keyboard navigation.
   - **Flat Doc Mode**: Shows all sectors in one scrolling document, with sticky telemetry within each desktop section. The sector navigation follows the scroll position.
-- **14 KB Gzip Budget**: The English home page (`/`) builds to **12.41 KB** (12,710 bytes) and the German home page (`/de/`) to **12.78 KB** (13,088 bytes), including inline CSS, JavaScript, and SVG. The build warns if either home page exceeds 14,336 bytes gzipped; going over budget does not fail the build.
+- **14 KB Gzip Budget**: The English home page (`/`) builds to **12.44 KB** (12,738 bytes) and the German home page (`/de/`) to **12.81 KB** (13,115 bytes), including inline CSS, JavaScript, and SVG. The build warns if either home page exceeds 14,336 bytes gzipped; going over budget does not fail the build.
 - **Modern Brutalist Aesthetics**: Cobalt accents, high-contrast typography, HUD headers and footers, and a dark/light theme restored from local storage before rendering.
 
 ---
@@ -48,6 +48,7 @@
 │   ├── sitemap.xml
 │   ├── og.png
 │   └── og-de.png
+├── test/                    # node:test suites for the Worker, Decision core and built pages
 ├── scripts/
 │   ├── build.js             # Zero-dependency build and home-page gzip budget reporting
 │   └── pre-push.sh          # Optional preview deployment hook
@@ -57,6 +58,7 @@
 │   ├── thanks*.html         # Contact confirmation templates
 │   ├── work*.html           # Work index and case-study templates
 │   ├── home.js              # Home page navigation and controls
+│   ├── decision*.{html,js,css} # /decision/ operator page; decision-core.js holds the client and SVG renderers
 │   ├── page-script.js       # Shared work-page controls
 │   ├── style.css            # Source stylesheet
 │   └── contact-worker.js    # Source for dist/_worker.js
@@ -70,6 +72,9 @@
 ```bash
 # Build dist/ and report each home page's gzipped size
 npm run build
+
+# Run the Worker, Decision Plane and build tests (Node 22+, no dependencies)
+npm test
 
 # Preview the static routes at http://localhost:3000
 python -m http.server 3000 --directory dist
@@ -100,6 +105,38 @@ advanced mode. The Worker serves static routes through `env.ASSETS`. With
 | `POST /api/contact` | The backend stores the message **before** mailing it. The Worker sends via Resend directly if no backend is configured, the backend is unreachable, or it returns a 5xx. |
 | `GET /api/status` | Proxied when configured: version, uptime, database state, and counts. Returns 404 without a configured backend or 502 if it is unreachable. |
 | `GET /api/work` | Proxied when configured: public work only, newest first. Returns 404 without a configured backend or 502 if it is unreachable. The static work pages do not depend on this endpoint. |
+
+### Decision Plane (`/api/v1/decision/*`)
+
+With `BOUNTYSTASH_API` set, the Worker also proxies a **GET-only, exact-route
+allowlist** of the Decision Plane read API to the backend's `/api/v1/decision/`
+routes (branch `feat/decision-saas-kelly-shannon` of `shaoyanji/bountystash`).
+Anything else under that prefix is refused (`404`, `405` for a wrong method,
+`400` for encoded or dot segments and unknown or malformed query parameters),
+and nothing is forwarded.
+
+| Route | Query |
+| :--- | :--- |
+| `GET /api/v1/decision/usage` | `recent` (0 to 200) |
+| `GET /api/v1/decision/ledger` | `context_id`, `after`, `limit` (1 to 500) |
+| `GET /api/v1/decision/ui/risk-frontier` | `context_id` (required) |
+| `GET /api/v1/decision/ui/reliability-curve` | `context_id` (required) |
+| `GET /api/v1/decision/ui/capacity-heatmap` | none |
+| `GET /api/v1/decision/models/{id}/latest` | none |
+
+The Worker holds no decision credential. It forwards the caller's
+`Authorization: Bearer <tenant token>` header (and no cookies or `Origin`), and
+returns the backend's status (`401`, `403`, `404`, `429`, ...) with `Retry-After`,
+`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`,
+`WWW-Authenticate` and `Content-Type`. Responses are `Cache-Control: no-store`.
+Without a backend the routes answer `404 {"error":"decision plane not configured"}`.
+
+The page at `/decision/` (linked as `DP` in the home HUD) holds the tenant token
+in `sessionStorage` for that tab only and shows the usage strip, Risk Frontier,
+Calibration, Capacity heatmap and Ledger views. Views load on demand, because
+the `sandbox` tier allows a burst of 5 requests. The ledger view recomputes the
+hash chain in the browser. It reports `VERIFIED`, `LINKED` (links intact, payload
+digests not reproducible from the response text) or `BROKEN`.
 
 Set the `RESEND_API_KEY` secret for direct mail delivery and, optionally,
 `BOUNTYSTASH_API` to the backend origin. The Worker runs server-side and is not

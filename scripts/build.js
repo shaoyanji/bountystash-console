@@ -330,6 +330,19 @@ function build() {
     data: deData
   });
 
+  // Decision Plane operator page: outside the 14 KB console, like the work pages.
+  // The core is inlined verbatim so the page needs no second request.
+  const decisionHtml = ['DECISION_CSS:decision.css', 'CORE_JS:decision-core.js', 'DECISION_JS:decision.js', 'PAGE_JS:page-script.js'].reduce(
+    (html, spec) => {
+      const [slot, file] = spec.split(':');
+      return html.split(`{{${slot}}}`).join(fs.readFileSync(path.join(ROOT_DIR, 'src', file), 'utf-8'));
+    },
+    fs.readFileSync(path.join(ROOT_DIR, 'src', 'decision.html'), 'utf-8'),
+  );
+  fs.mkdirSync(path.join(DIST_DIR, 'decision'), { recursive: true });
+  fs.writeFileSync(path.join(DIST_DIR, 'decision', 'index.html'), minifyHtml(decisionHtml), 'utf-8');
+  console.log(` • dist/decision/index.html: ${(zlib.gzipSync(Buffer.from(decisionHtml)).length / 1024).toFixed(2)} KB gzip`);
+
   fs.copyFileSync(path.join(ROOT_DIR, 'src', 'contact-worker.js'), path.join(DIST_DIR, '_worker.js'));
   const workerGzip = zlib.gzipSync(fs.readFileSync(path.join(DIST_DIR, '_worker.js'))).length;
   console.log(` • dist/_worker.js: ${(workerGzip / 1024).toFixed(2)} KB gzip (POST /api/contact, rest via env.ASSETS)`);

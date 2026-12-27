@@ -266,7 +266,7 @@ test('calibration states', () => {
 test('heatmap populated with plan overlay', () => {
   const events = D.parseLedgerText(ledgerText()).events;
   const plan = D.planOverlay(events);
-  assert.equal(plan.accepted, true);
+  assert.equal(plan.guard, 'ACCEPT');
   assert.ok(Math.abs(plan.allocations[0].share - 0.75) < 1e-9);
   const html = D.renderHeatmap(ok(D.parseHeatmap(HEATMAP)), plan);
   assert.match(html, /<th>code<\/th><th>review<\/th>/);
@@ -277,9 +277,9 @@ test('heatmap populated with plan overlay', () => {
   assert.match(html, /class="dp-cell-empty"/); // a2 has no review cell
 });
 test('heatmap guard rejects when mode is LOCAL or net falls short', () => {
-  const base = { allocations: [], context_id: 'c', mode: 'LOCAL', reason: 'self suffices', c_req: 10, c_self: 12, gross: 0, coord_loss: 0, net: 0, fanout: 0 };
-  const html = D.renderHeatmap(ok(D.parseHeatmap(HEATMAP)), { ...base, accepted: false });
-  assert.match(html, /ΔC_coord guard: REJECT \(LOCAL\)/);
+  const base = { allocations: [], context_id: 'c', mode: 'LOCAL', reason: 'self suffices', c_req: 10, c_self: 12, gross: 0, coord_loss: 0, net: 0, fanout: 0, total_cost: null };
+  const html = D.renderHeatmap(ok(D.parseHeatmap(HEATMAP)), { ...base, guard: 'LOCAL' });
+  assert.match(html, /ΔC_coord guard: LOCAL \(LOCAL\)/);
   assert.match(html, /self suffices/);
   const optional = D.parseHeatmap({ cells: [{ ...HEATMAP.cells[0], bandwidth_tok_per_s: 40, rho_ctx: 0.25, queue_depth: 3 }] });
   const h2 = D.renderHeatmap(ok(optional), null);
@@ -338,4 +338,136 @@ test('untrusted values are HTML-escaped', () => {
 test('contextsOf lists contexts with verticals', () => {
   const ctxs = D.contextsOf(D.parseLedgerText(ledgerText()).events);
   assert.deepEqual(ctxs.map((c) => [c.id, c.vertical]), [['ctx-a', 'work_queue'], ['ctx-b', 'cve_terminal']]);
+});
+
+// ---- enriched feeds (backend 4e0d82f) ----------------------------------------------------
+
+const CONTEXTS = { contexts: [
+  { id: 'ctx-a', product_vertical: 'work_queue', bankroll_usd: 10000, version: 2, content_sha256: 'c'.repeat(64), linked_work_id: '11111111-2222-3333-4444-555555555555', has_model: true, model_digest: 'ab'.repeat(32), has_verdict: true, latest_decision: 'HEDGE', updated_at: '2026-01-01T00:00:04Z' },
+  { id: 'ctx-b', product_vertical: 'cve_terminal', bankroll_usd: 5000, version: 1, content_sha256: 'd'.repeat(64), linked_cve_id: 'CVE-2026-0001', has_model: false, has_verdict: false, updated_at: '2026-01-01T00:00:01Z' },
+] };
+const RISK_ENRICHED = { ...FRONTIER, context_id: 'ctx-a', product_vertical: 'work_queue', model_digest: 'ab'.repeat(32), optimal_kelly: 0.38, shrink_factor: 0.5, expected_log_growth: 0.0412, cvar95: 0.09, approved_budget_usd: 777.25, approved_token_budget: 31000, bankroll_usd: 10000, human_approval_usd: 5000, binding_constraint: 'no_ruin', eps_ruin: 0.2, ruin_margin: 0.31, ruin_barrier: 0.9, skewness: -0.4, excess_kurtosis: 1.2, rationale_hash: 'e'.repeat(64) };
+const REL_ENRICHED = { ...RELIABILITY, context_id: 'ctx-a', product_vertical: 'work_queue', kind: 'binary', sigma_p2: 0.0456, ood_active: false, ood_distance: 1.5, ood_threshold: 3, n_min: 30, base_rate: 0.55, posterior_mean: 0.52, trace_count: 50 };
+const HEAT_ENRICHED = { cells: [
+  { ...HEATMAP.cells[0], tier: 'frontier', bandwidth_tok_per_s: 42.5, capacity_bits_per_s: 99.25, rho_ctx: 0.3, queue_depth: 2, allocation_effort: 0.8, allocation_share_bits: 30, allocation_rate_bits_per_s: 31.5, allocation_cost_usd: 1.25 },
+  { ...HEATMAP.cells[2], tier: 'cheap', bandwidth_tok_per_s: 10, capacity_bits_per_s: 20, rho_ctx: 0.1, queue_depth: 0, allocation_effort: 0.2, allocation_share_bits: 10, allocation_rate_bits_per_s: 9, allocation_cost_usd: 0.4 },
+  { agent_id: 'a3', task_class: 'code', snr: 0.5, bits_per_token: 0.58, telemetry: HEATMAP.cells[0].telemetry },
+], latest_plan: { context_id: 'ctx-a', task_class: 'code', at: '2026-01-01T00:00:03Z', kelly_decision: 'HEDGE', kelly_budget_usd: 800, effective_budget_usd: 700, mode: 'DELEGATE', reason: 'fan-out 2 covers requirement', c_req_bits_per_s: 10, c_self_bits_per_s: 4, fanout: 2, gross_capacity_bits_per_s: 40, coordination_loss_bits_per_s: 5, net_capacity_bits_per_s: 35, total_cost_usd: 1.65, coord_guard: 'ACCEPT', allocations: [{ agent_id: 'a1', effort: 0.8, cost_usd: 1.25, rate_bits_per_s: 31.5, share_bits: 30 }, { agent_id: 'a2', effort: 0.2, cost_usd: 0.4, rate_bits_per_s: 9, share_bits: 10 }] } };
+
+test('contexts: client path/query, parser and header', async () => {
+  const f = mockFetch({ '/contexts': { body: CONTEXTS } });
+  const r = await client(f).contexts();
+  await client(f).contexts('work_queue');
+  assert.deepEqual(f.calls.map((c) => c.url), ['/api/v1/decision/contexts', '/api/v1/decision/contexts?vertical=work_queue']);
+  const c = r.data.contexts;
+  assert.equal(c[0].latest_decision, 'HEDGE'); assert.equal(c[0].has_model, true); assert.equal(c[1].linked_cve_id, 'CVE-2026-0001');
+  const html = D.renderContextHeader(c[0]);
+  assert.match(html, /ctx-a/); assert.match(html, /work_queue/); assert.match(html, /bankroll 10000\.00 USD/); assert.match(html, /v2/);
+  assert.match(html, /model ✓/); assert.match(html, /verdict HEDGE/); assert.match(html, /updated 2026-01-01T00:00:04Z/); assert.match(html, /work 11111111/);
+  assert.match(D.renderContextHeader(c[1]), /no model[\s\S]*no verdict[\s\S]*cve CVE-2026-0001/);
+  assert.equal(D.renderContextHeader(null), '');
+});
+
+test('contexts: invalid vertical (422) and empty list', async () => {
+  const bad = await client(mockFetch({ '/contexts': { status: 422, body: { error: 'vertical must be one of work_queue, cve_terminal, energy_ppa, eval_pipeline' } } })).contexts('x');
+  assert.equal(bad.error.kind, 'invalid');
+  const none = await client(mockFetch({ '/contexts': { body: { contexts: [] } } })).contexts();
+  assert.deepEqual(none.data.contexts, []);
+});
+
+test('risk frontier reads gate details from the feed, ignoring the ledger', () => {
+  const fr = D.parseFrontier(RISK_ENRICHED);
+  const ov = D.riskOverlay(null, 'ctx-a', fr);
+  assert.equal(ov.source, 'feed');
+  const html = D.renderRiskFrontier(ok(fr), ov, null);
+  for (const t of [/777\.25/, /31000/, /no_ruin/, /10000\.00/, /5000\.00/, /0\.9000/, /0\.310/, /0\.0412/, /0\.0900/, /-0\.40 · 1\.20/, /0\.380/, /dp-v-hedge/]) assert.match(html, t);
+  assert.ok(html.includes('e'.repeat(64).slice(0, 8)));
+  assert.match(html, /context <strong>ctx-a<\/strong> · work_queue/);
+  // feed values win over a conflicting ledger verdict
+  const withLedger = D.riskOverlay(D.parseLedgerText(ledgerText()).events, 'ctx-a', fr);
+  assert.equal(withLedger.budget_usd, 777.25);
+  assert.equal(withLedger.binding, 'no_ruin');
+});
+test('risk frontier falls back to the ledger verdict for an older backend', () => {
+  const fr = D.parseFrontier(FRONTIER);
+  assert.equal(fr.approved_budget_usd, null);
+  const ov = D.riskOverlay(D.parseLedgerText(ledgerText()).events, 'ctx-a', fr);
+  assert.equal(ov.source, 'ledger');
+  assert.equal(ov.budget_usd, 1200.5);
+  assert.equal(ov.binding, 'cvar');
+  assert.equal(D.riskOverlay(null, 'ctx-a', fr).source, 'none');
+});
+
+test('calibration reads sigma_p2 and OOD fields from the feed', () => {
+  assert.equal(D.reliabilityEnriched(D.parseReliability(REL_ENRICHED)), true);
+  assert.equal(D.reliabilityEnriched(D.parseReliability(RELIABILITY)), false);
+  const html = D.renderCalibration(ok(D.parseReliability(REL_ENRICHED)), null);
+  for (const t of [/0\.04560/, /in distribution/, /d=1\.50 \/ 3\.00/, /50 · 30/, /0\.550 · 0\.520/, /binary/]) assert.match(html, t);
+  assert.doesNotMatch(html, /Model details unavailable/);
+  // the model response is ignored when the feed is enriched
+  const html2 = D.renderCalibration(ok(D.parseReliability(REL_ENRICHED)), ok(D.parseModel(MODEL)));
+  assert.match(html2, /0\.04560/); assert.doesNotMatch(html2, /0\.01230/);
+});
+
+// Mirrors the page rule: /models/{id}/latest is requested only for a non-enriched feed.
+async function calibrationFlow(feed, f) {
+  const c = client(f);
+  const rel = await c.reliability('ctx-a');
+  const model = rel.ok && !D.reliabilityEnriched(rel.data) ? await c.latestModel('ctx-a') : null;
+  return D.renderCalibration(rel, model);
+}
+test('calibration requests /models/{id}/latest only when the feed lacks the fields', async () => {
+  const f1 = mockFetch({ '/ui/reliability-curve': { body: REL_ENRICHED }, '/models/ctx-a/latest': { body: MODEL } });
+  await calibrationFlow(REL_ENRICHED, f1);
+  assert.equal(f1.calls.filter((c) => c.url.includes('/models/')).length, 0);
+  const f2 = mockFetch({ '/ui/reliability-curve': { body: RELIABILITY }, '/models/ctx-a/latest': { body: MODEL } });
+  const html = await calibrationFlow(RELIABILITY, f2);
+  assert.equal(f2.calls.filter((c) => c.url.includes('/models/ctx-a/latest')).length, 1);
+  assert.match(html, /0\.01230/); assert.match(html, /OOD INFLATION ACTIVE/);
+});
+
+test('heatmap: enriched cells, telemetry-only cells and latest_plan ACCEPT', () => {
+  const html = D.renderHeatmap(ok(D.parseHeatmap(HEAT_ENRICHED)), null);
+  for (const t of [/frontier/, /cheap/, />42\.5</, /99\.2/, /30\.0%/, /C n\/a/, /ΔC_coord guard: ACCEPT \(DELEGATE\)/, /total cost 1\.65 USD/, /task class code/, /fan-out 2 covers requirement/, /gross 40\.00 − coord 5\.00 = net 35\.00/, /<td>31\.50<\/td>|31\.50/]) assert.match(html, t);
+  const a3 = html.slice(html.indexOf('>a3<'));
+  assert.match(a3.slice(0, a3.indexOf('</tr>')), /n\/a/);
+});
+test('heatmap: latest_plan LOCAL and REJECT guards', () => {
+  for (const [mode, guard, cls] of [['LOCAL', 'LOCAL', 'dp-muted'], ['DELEGATE', 'REJECT', 'dp-warn'], ['INFEASIBLE', 'REJECT', 'dp-warn']]) {
+    const feed = { ...HEAT_ENRICHED, latest_plan: { ...HEAT_ENRICHED.latest_plan, mode, coord_guard: guard, net_capacity_bits_per_s: 3 } };
+    const html = D.renderHeatmap(ok(D.parseHeatmap(feed)), null);
+    assert.match(html, new RegExp('ΔC_coord guard: ' + guard + ' \\(' + mode + '\\)'));
+    assert.ok(html.includes('dp-notice ' + cls));
+  }
+});
+test('heatmap: latest_plan wins over the ledger fallback; fallback applies when absent', () => {
+  const ledgerPlan = D.planOverlay(D.parseLedgerText(ledgerText()).events);
+  const fromFeed = D.renderHeatmap(ok(D.parseHeatmap(HEAT_ENRICHED)), { ...ledgerPlan, guard: 'REJECT' });
+  assert.match(fromFeed, /guard: ACCEPT/);
+  const noPlan = D.renderHeatmap(ok(D.parseHeatmap({ cells: HEATMAP.cells })), ledgerPlan);
+  assert.match(noPlan, /guard: ACCEPT \(DELEGATE\)/);
+  assert.match(D.renderHeatmap(ok(D.parseHeatmap({ cells: HEATMAP.cells })), null), /no delegation plan/);
+});
+
+test('ledger: client passes vertical; server-filtered view and chain banner', async () => {
+  const f = mockFetch({ '/ledger': { body: ledgerText(), raw: true } });
+  await client(f).ledger(2, 'cve_terminal');
+  assert.equal(f.calls[0].url, '/api/v1/decision/ledger?vertical=cve_terminal&after=0&limit=500');
+  const g = mockFetch({ '/ledger': { body: ledgerText(), raw: true } });
+  await client(g).ledger(2);
+  assert.equal(g.calls[0].url, '/api/v1/decision/ledger?after=0&limit=500');
+});
+test('ledger: a vertical-filtered subset keeps working chain status and says why gaps exist', async () => {
+  const sub = LEDGER.filter((e) => e.context_id === 'ctx-a'); // ctx-b's snapshot (seq 2) is absent
+  const events = D.parseLedgerText(ledgerText(sub)).events;
+  const chain = await D.verifyChain(events, subtle);
+  assert.equal(chain.status, 'verified');
+  assert.equal(chain.partial, true);
+  const html = D.renderLedger(ok({ events, truncated: false }), { vertical: 'work_queue', serverVertical: true, chain });
+  assert.match(html, /CHAIN VERIFIED/);
+  assert.match(html, /filtered to work_queue/);
+  assert.match(html, /ctx-a/);
+  // a tampered link inside the subset is still caught
+  const bad = structuredClone(sub); bad[2].prev_hash = 'f'.repeat(64);
+  assert.equal((await D.verifyChain(D.parseLedgerText(ledgerText(bad)).events, subtle)).status, 'broken');
 });

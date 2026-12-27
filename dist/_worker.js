@@ -171,9 +171,12 @@ const DECISION_PREFIX = '/api/v1/decision/';
 const DECISION_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const DIGITS = (max) => (v) => /^\d{1,15}$/.test(v) && Number(v) <= max;
 const ID_PARAM = (v) => DECISION_ID.test(v);
+const VERTICALS = ['work_queue', 'cve_terminal', 'energy_ppa', 'eval_pipeline'];
+const VERTICAL_PARAM = (v) => VERTICALS.includes(v);
 
 const DECISION_ROUTES = [
-  { pattern: /^ledger$/, query: { context_id: ID_PARAM, after: DIGITS(Number.MAX_SAFE_INTEGER), limit: DIGITS(500) } },
+  { pattern: /^contexts$/, query: { vertical: VERTICAL_PARAM } },
+  { pattern: /^ledger$/, query: { context_id: ID_PARAM, vertical: VERTICAL_PARAM, after: DIGITS(Number.MAX_SAFE_INTEGER), limit: DIGITS(500) } },
   { pattern: /^ui\/risk-frontier$/, query: { context_id: ID_PARAM }, required: ['context_id'] },
   { pattern: /^ui\/reliability-curve$/, query: { context_id: ID_PARAM }, required: ['context_id'] },
   { pattern: /^ui\/capacity-heatmap$/, query: {} },

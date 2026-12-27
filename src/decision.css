@@ -71,5 +71,6 @@ line.dp-m-cvar { stroke: #d99a00; stroke-dasharray: 6 2; }
 .dp-cell-empty { text-align: center; color: var(--text-muted); }
 .dp-share { display: inline-block; width: 60px; height: 8px; border: 1px solid var(--border); vertical-align: middle; }
 .dp-share i { display: block; height: 100%; background: var(--accent-bright); }
+.dp-ctx { font-size: var(--text-xs); margin-top: var(--space-xs); }
 .dp-detail td { border-top: 0; padding-top: 0; }
 .dp-detail pre { max-height: 16rem; overflow: auto; background: var(--code-bg); padding: var(--space-xs); font-size: 0.7rem; }

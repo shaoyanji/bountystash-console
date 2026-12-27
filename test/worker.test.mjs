@@ -20,6 +20,13 @@ async function call(path, { method = 'GET', headers = {}, env = ENV } = {}) {
 }
 
 const ALLOWED = [
+  '/api/v1/decision/contexts',
+  '/api/v1/decision/contexts?vertical=work_queue',
+  '/api/v1/decision/contexts?vertical=cve_terminal',
+  '/api/v1/decision/contexts?vertical=energy_ppa',
+  '/api/v1/decision/contexts?vertical=eval_pipeline',
+  '/api/v1/decision/ledger?vertical=eval_pipeline',
+  '/api/v1/decision/ledger?context_id=ctx-1&vertical=work_queue&after=3&limit=50',
   '/api/v1/decision/ledger',
   '/api/v1/decision/ledger?context_id=ctx-1&after=12&limit=500',
   '/api/v1/decision/ui/risk-frontier?context_id=ctx-1',
@@ -61,6 +68,16 @@ for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
   }
 }
 
+test('POST /contexts is 405 with Allow: GET', async () => {
+  const up = withUpstream(() => new Response('x'));
+  try {
+    const res = await call('/api/v1/decision/contexts', { method: 'POST' });
+    assert.equal(res.status, 405);
+    assert.equal(res.headers.get('allow'), 'GET');
+    assert.equal(up.calls.length, 0);
+  } finally { up.restore(); }
+});
+
 test('HEAD on an allowed path is refused', async () => {
   const up = withUpstream(() => new Response('x'));
   try {
@@ -71,6 +88,8 @@ test('HEAD on an allowed path is refused', async () => {
 });
 
 const DISALLOWED = [
+  '/api/v1/decision/contexts/ctx-1',
+  '/api/v1/decision/contexts/',
   '/api/v1/decision/',
   '/api/v1/decision',
   '/api/v1/decision/contexts/ctx-1',
@@ -129,6 +148,15 @@ test('traversal outside the prefix falls through to assets, never the backend', 
 });
 
 for (const path of [
+  '/api/v1/decision/contexts?vertical=other',
+  '/api/v1/decision/contexts?vertical=',
+  '/api/v1/decision/contexts?vertical=WORK_QUEUE',
+  '/api/v1/decision/contexts?vertical=work_queue&vertical=cve_terminal',
+  '/api/v1/decision/contexts?limit=5',
+  '/api/v1/decision/contexts?context_id=a',
+  '/api/v1/decision/ledger?vertical=nope',
+  '/api/v1/decision/ledger?vertical=work_queue&vertical=work_queue',
+  '/api/v1/decision/ui/risk-frontier?context_id=a&vertical=work_queue',
   '/api/v1/decision/ledger?limit=501',
   '/api/v1/decision/ledger?limit=abc',
   '/api/v1/decision/ledger?after=-1',

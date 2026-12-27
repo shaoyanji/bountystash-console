@@ -118,7 +118,8 @@ and nothing is forwarded.
 | Route | Query |
 | :--- | :--- |
 | `GET /api/v1/decision/usage` | `recent` (0 to 200) |
-| `GET /api/v1/decision/ledger` | `context_id`, `after`, `limit` (1 to 500) |
+| `GET /api/v1/decision/contexts` | `vertical` (`work_queue`, `cve_terminal`, `energy_ppa` or `eval_pipeline`) |
+| `GET /api/v1/decision/ledger` | `context_id`, `vertical` (same four values), `after`, `limit` (1 to 500) |
 | `GET /api/v1/decision/ui/risk-frontier` | `context_id` (required) |
 | `GET /api/v1/decision/ui/reliability-curve` | `context_id` (required) |
 | `GET /api/v1/decision/ui/capacity-heatmap` | none |
@@ -133,9 +134,15 @@ Without a backend the routes answer `404 {"error":"decision plane not configured
 
 The page at `/decision/` (linked as `DP` in the home HUD) holds the tenant token
 in `sessionStorage` for that tab only and shows the usage strip, Risk Frontier,
-Calibration, Capacity heatmap and Ledger views. Views load on demand, because
-the `sandbox` tier allows a burst of 5 requests. The ledger view recomputes the
-hash chain in the browser. It reports `VERIFIED`, `LINKED` (links intact, payload
+Calibration, Capacity heatmap and Ledger views. Contexts come from
+`GET /contexts`, and each view reads its enriched feed directly (gate details,
+sigma_p2 and OOD fields, per-cell channel and allocation numbers, `latest_plan`).
+The ledger, `/models/{id}/latest` and ledger-derived contexts are fallbacks for an
+older backend. Views load on demand, because the `sandbox` tier allows a burst
+of 5 requests. The ledger view passes `?vertical=` to the server
+when a vertical is selected and recomputes the hash chain in the browser (a
+vertical-filtered chain has gaps by design, so only consecutive records are
+link-checked). It reports `VERIFIED`, `LINKED` (links intact, payload
 digests not reproducible from the response text) or `BROKEN`.
 
 Set the `RESEND_API_KEY` secret for direct mail delivery and, optionally,

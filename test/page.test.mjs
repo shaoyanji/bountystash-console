@@ -75,18 +75,81 @@ test('page without a token asks for one and makes no requests', async () => {
   assert.equal(p.calls.length, 0);
 });
 
-test('page with a token loads usage and ledger, then renders the active view', async () => {
-  const usage = { tenant_id: 'acme', tier: 'sandbox', limits: { rps: 1, burst: 5, daily_units: 1000 }, totals: { calls: 1, cost_units: 1 }, by_operation: [], daily_quota: { limit: 1000, used: 1, remaining: 999, resets_at: 'x' }, recent: [] };
-  const events = [{ tenant_seq: 1, tenant_id: 'acme', context_id: 'ctx-a', kind: 'context.snapshot', at: 't', payload: { id: 'ctx-a', product_vertical: 'work_queue' }, prev_hash: '0'.repeat(64), hash: 'h' }];
-  const p = await boot({ token: 'tok', routes: {
-    '/usage': { body: usage }, '/ledger': { body: { events } },
-    '/ui/risk-frontier': { status: 404, body: { error: 'not found' } },
-  } });
+const USAGE = { tenant_id: 'acme', tier: 'sandbox', limits: { rps: 1, burst: 5, daily_units: 1000 }, totals: { calls: 1, cost_units: 1 }, by_operation: [], daily_quota: { limit: 1000, used: 1, remaining: 999, resets_at: 'x' }, recent: [] };
+const CONTEXTS = { contexts: [{ id: 'ctx-a', product_vertical: 'work_queue', bankroll_usd: 100, version: 1, has_model: true, has_verdict: true, latest_decision: 'EXECUTE', updated_at: 't' }] };
+const FRONTIER = { points: [{ f: 0, expected_log_growth: 0, cvar: 0 }, { f: 0.5, expected_log_growth: 0.02, cvar: 0.1 }], raw_kelly: 0.3, adjusted_kelly: 0.1, d_max: 0.2, f_max: 0.5, decision: 'EXECUTE', approved_budget_usd: 55.5, approved_token_budget: 1000, binding_constraint: 'f_max' };
+const REL = { method: 'isotonic', bins: [{ lo: 0, hi: 1, n: 5, mean_pred: 0.5, observed: 0.5 }], n: 5, model_digest: 'ab'.repeat(32), sigma_p2: 0.01, ood_active: false };
+const HEAT = { cells: [{ agent_id: 'a1', task_class: 'code', snr: 3, bits_per_token: 2, telemetry: {}, capacity_bits_per_s: 9 }], latest_plan: { mode: 'DELEGATE', coord_guard: 'ACCEPT', c_req_bits_per_s: 1, net_capacity_bits_per_s: 2, allocations: [] } };
+const paths = (p) => p.calls.map((c) => c.url.replace('/api/v1/decision', ''));
+const click = async (p, i) => { for (const f of p.tabs[i].listeners.click) f(); await new Promise((r) => setTimeout(r, 50)); };
+
+test('startup loads usage and contexts only, then the risk view from enriched feeds (no ledger)', async () => {
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { body: CONTEXTS }, '/ui/risk-frontier': { body: FRONTIER } } });
   assert.match(p.els.dpUsage.innerHTML, /SANDBOX/);
   assert.match(p.els.dpContext.innerHTML, /ctx-a/);
-  assert.match(p.els.dpView.innerHTML, /No Kelly verdict recorded/);
-  assert.deepEqual(p.calls.map((c) => c.url.split('?')[0]), ['/api/v1/decision/usage', '/api/v1/decision/ledger', '/api/v1/decision/ui/risk-frontier']);
+  assert.deepEqual(paths(p), ['/usage?recent=20', '/contexts', '/ui/risk-frontier?context_id=ctx-a']);
+  assert.match(p.els.dpView.innerHTML, /55\.50/);
+  assert.match(p.els.dpView.innerHTML, /verdict EXECUTE/);
+  assert.ok(p.calls.length <= 5);
   assert.ok(p.calls.every((c) => c.init.headers.Authorization === 'Bearer tok'));
+});
+
+test('risk view reads the ledger only when the feed lacks gate details', async () => {
+  const old = { ...FRONTIER }; delete old.approved_budget_usd; delete old.binding_constraint;
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { body: CONTEXTS }, '/ui/risk-frontier': { body: old }, '/ledger': { body: { events: [] } } } });
+  assert.ok(paths(p).some((u) => u.startsWith('/ledger')));
+});
+
+test('missing frontier shows the empty state', async () => {
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { body: CONTEXTS }, '/ui/risk-frontier': { status: 404, body: { error: 'not found' } } } });
+  assert.match(p.els.dpView.innerHTML, /No Kelly verdict recorded/);
+});
+
+test('calibration tab skips /models/{id}/latest when the feed has sigma_p2 and OOD fields', async () => {
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { body: CONTEXTS }, '/ui/risk-frontier': { body: FRONTIER }, '/ui/reliability-curve': { body: REL }, '/models/ctx-a/latest': { body: {} } } });
+  await click(p, 1);
+  assert.ok(paths(p).some((u) => u.startsWith('/ui/reliability-curve')));
+  assert.ok(!paths(p).some((u) => u.includes('/models/')));
+  assert.match(p.els.dpView.innerHTML, /0\.01000/);
+});
+
+test('calibration tab falls back to /models/{id}/latest for an older feed', async () => {
+  const old = { ...REL }; delete old.sigma_p2; delete old.ood_active;
+  const model = { digest: 'x', policy: { sigma_p2: 0.2, calibrator: {} }, metrics: { ood_active: true } };
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { body: CONTEXTS }, '/ui/risk-frontier': { body: FRONTIER }, '/ui/reliability-curve': { body: old }, '/models/ctx-a/latest': { body: model } } });
+  await click(p, 1);
+  assert.ok(paths(p).includes('/models/ctx-a/latest'));
+  assert.match(p.els.dpView.innerHTML, /OOD INFLATION ACTIVE/);
+});
+
+test('capacity tab uses latest_plan and does not read the ledger', async () => {
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { body: CONTEXTS }, '/ui/risk-frontier': { body: FRONTIER }, '/ui/capacity-heatmap': { body: HEAT } } });
+  await click(p, 2);
+  assert.match(p.els.dpView.innerHTML, /guard: ACCEPT/);
+  assert.ok(!paths(p).some((u) => u.startsWith('/ledger')));
+});
+
+test('ledger tab sends ?vertical= when a vertical is selected and says the view is filtered', async () => {
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { body: CONTEXTS }, '/ui/risk-frontier': { body: FRONTIER }, '/ledger': { body: { events: [] } } } });
+  p.els.dpVertical.value = 'work_queue';
+  for (const f of p.els.dpVertical.listeners.change) f();
+  await new Promise((r) => setTimeout(r, 50));
+  await click(p, 3);
+  const urls = paths(p);
+  assert.ok(urls.includes('/contexts?vertical=work_queue'), urls.join(' '));
+  assert.ok(urls.some((u) => u.startsWith('/ledger?vertical=work_queue')), urls.join(' '));
+});
+
+test('an older backend without GET /contexts falls back to ledger-derived contexts', async () => {
+  const events = [{ tenant_seq: 1, tenant_id: 'acme', context_id: 'ctx-z', kind: 'context.snapshot', at: 't', payload: { id: 'ctx-z', product_vertical: 'eval_pipeline' }, prev_hash: '0'.repeat(64), hash: 'h' }];
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { status: 405, body: 'Method Not Allowed\n' }, '/ledger': { body: { events } }, '/ui/risk-frontier': { body: FRONTIER } } });
+  assert.match(p.els.dpContext.innerHTML, /ctx-z/);
+  assert.match(p.els.dpView.innerHTML, /55\.50/);
+});
+
+test('contexts 429 shows Retry-After', async () => {
+  const p = await boot({ token: 'tok', routes: { '/usage': { body: USAGE }, '/contexts': { status: 429, body: { error: 'rate limit exceeded', reason: 'rate' }, headers: { 'Retry-After': '4' } } } });
+  assert.match(p.els.dpView.innerHTML, /Retry-After 4s/);
 });
 
 test('a 401 on usage stops further requests and shows the token prompt', async () => {
